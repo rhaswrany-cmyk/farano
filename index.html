@@ -149,33 +149,20 @@
         <div>تمامی حقوق محفوظ است © 2025 FARANO</div>
     </footer>
 
-    <!-- کدهای جاوا اسکریپت (داخل همین فایل برای اطمینان از کارکرد) -->
+    <!-- کدهای جاوا اسکریپت -->
     <script>
-        // فعال‌سازی آیکون‌ها
         lucide.createIcons();
-
-        // کدهای منوی موبایل
         const menuToggle = document.getElementById('menuToggle');
         const navLinks = document.getElementById('navLinks');
-        
-        // این شرط چک میکنه که آیا دکمه وجود داره یا نه تا ارور نده
         if(menuToggle && navLinks) {
-            menuToggle.addEventListener('click', () => {
-                navLinks.classList.toggle('mobile-active');
-            });
+            menuToggle.addEventListener('click', () => { navLinks.classList.toggle('mobile-active'); });
         }
-
-        // کدهای تغییر تم
         const themeToggle = document.getElementById('themeToggle');
         if(themeToggle) {
             themeToggle.addEventListener('click', () => {
                 document.body.classList.toggle('light-mode');
                 const icon = themeToggle.querySelector('i');
-                if(document.body.classList.contains('light-mode')) {
-                    icon.setAttribute('data-lucide', 'sun');
-                } else {
-                    icon.setAttribute('data-lucide', 'moon');
-                }
+                icon.setAttribute('data-lucide', document.body.classList.contains('light-mode') ? 'sun' : 'moon');
                 lucide.createIcons();
             });
         }
