@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>درباره ما | FARANO</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-area">
+            <a href="../index.html" style="display: flex; align-items: center; gap: 10px; color: inherit;">
+                <i data-lucide="atom" class="logo-icon"></i>
+                <div class="logo-text">FARANO</div>
+            </a>
+        </div>
+        <nav class="nav-links" id="navLinks">
+            <a href="../index.html">خانه</a>
+            <a href="academy.html">آموزش</a>
+            <a href="laboratory.html">آزمایشگاه مجازی</a>
+            <a href="quizzes.html">آزمون‌ها</a>
+            <a href="data-center.html">منابع علمی</a>
+            <a href="about.html" class="active">درباره ما</a>
+            <a href="contact.html">تماس با ما</a>
+        </nav>
+        <div class="header-tools">
+            <button class="icon-btn" id="themeToggle"><i data-lucide="moon" size="18"></i></button>
+            <button class="icon-btn mobile-menu-btn" id="menuToggle"><i data-lucide="menu" size="18"></i></button>
+        </div>
+    </header>
+
+    <section class="features-grid" style="margin-top: 120px; padding-bottom: 4rem;">
+        <div style="grid-column: 1 / -1; margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem; color: var(--emerald); margin-bottom: 1rem;">درباره FARANO</h1>
+        </div>
+
+        <div class="panel" style="grid-column: span 2;">
+            <div class="panel-header"><h3 class="panel-title">فلسفه و اهداف پروژه</h3></div>
+            <p style="color: var(--text-muted); font-size: 1rem; line-height: 2; text-align: justify;">
+                پلتفرم FARANO یک اکوسیستم آموزشی پیشرفته است که با هدف ترویج دانش علمی و آگاهی‌بخشی در حوزه انرژی هسته‌ای و فناوری‌های صلح‌آمیز طراحی شده است. ما معتقدیم که مفاهیم پیچیده علمی را می‌توان به شکلی ساده، جذاب و تعاملی به دانش‌آموزان و علاقه‌مندان آموزش داد. این پروژه با تکیه بر فناوری‌های وب مدرن و طراحی رابط کاربری بدیع، تلاش می‌کند تجربه‌ای متفاوت از یادگیری علم را ارائه دهد.
+            </p>
+        </div>
+
+        <div class="card-glass" style="flex-direction: column; align-items: flex-start;">
+            <div class="card-icon">🎯</div>
+            <h3>چشم‌انداز</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">تبدیل شدن به مرجع اصلی آموزش تعاملی علوم هسته‌ای برای دانش‌آموزان.</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-social">
+            <i data-lucide="send"></i><i data-lucide="instagram"></i><i data-lucide="youtube"></i><i data-lucide="github"></i>
+        </div>
+        <div style="color: var(--emerald); font-size: 0.8rem; letter-spacing: 2px;">با علم، آینده‌ای روشن‌تر بسازیم ...</div>
+        <div>تمامی حقوق محفوظ است © 2025 FARANO</div>
+    </footer>
+    <script>
+        lucide.createIcons();
+        document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('navLinks').classList.toggle('mobile-active'));
+        document.getElementById('themeToggle').addEventListener('click', (e) => {
+            document.body.classList.toggle('light-mode');
+            e.currentTarget.querySelector('i').setAttribute('data-lucide', document.body.classList.contains('light-mode') ? 'sun' : 'moon');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
