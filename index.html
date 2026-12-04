@@ -13,17 +13,21 @@
 
     <header>
         <div class="logo-area">
-            <i data-lucide="atom" class="logo-icon"></i>
-            <div class="logo-text">FARANO</div>
+            <a href="index.html" style="display: flex; align-items: center; gap: 10px; color: inherit;">
+                <i data-lucide="atom" class="logo-icon"></i>
+                <div class="logo-text">FARANO</div>
+            </a>
         </div>
 
+        <!-- لینک‌های منو اصلاح شدند -->
         <nav class="nav-links" id="navLinks">
-            <a href="#" class="active">خانه</a>
-            <a href="#">آموزش</a>
-            <a href="#">آزمایشگاه مجازی</a>
-            <a href="#">آزمون‌ها</a>
-            <a href="#">منابع علمی</a>
-            <a href="#">درباره ما</a>
+            <a href="index.html" class="active">خانه</a>
+            <a href="pages/academy.html">آموزش</a>
+            <a href="pages/laboratory.html">آزمایشگاه مجازی</a>
+            <a href="pages/quizzes.html">آزمون‌ها</a>
+            <a href="pages/data-center.html">منابع علمی</a>
+            <a href="pages/about.html">درباره ما</a>
+            <a href="pages/contact.html">تماس با ما</a>
         </nav>
 
         <div class="header-tools">
@@ -145,29 +149,36 @@
         <div>تمامی حقوق محفوظ است © 2025 FARANO</div>
     </footer>
 
+    <!-- کدهای جاوا اسکریپت (داخل همین فایل برای اطمینان از کارکرد) -->
     <script>
+        // فعال‌سازی آیکون‌ها
         lucide.createIcons();
 
-        // اسکریپت منوی موبایل
+        // کدهای منوی موبایل
         const menuToggle = document.getElementById('menuToggle');
         const navLinks = document.getElementById('navLinks');
-        menuToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('mobile-active');
-        });
+        
+        // این شرط چک میکنه که آیا دکمه وجود داره یا نه تا ارور نده
+        if(menuToggle && navLinks) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('mobile-active');
+            });
+        }
 
-        // اسکریپت تغییر تم (دارک/لایت)
+        // کدهای تغییر تم
         const themeToggle = document.getElementById('themeToggle');
-        themeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('light-mode');
-            // تغییر آیکون
-            const icon = themeToggle.querySelector('i');
-            if(document.body.classList.contains('light-mode')) {
-                icon.setAttribute('data-lucide', 'sun');
-            } else {
-                icon.setAttribute('data-lucide', 'moon');
-            }
-            lucide.createIcons(); // رفرش آیکون‌ها
-        });
+        if(themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('light-mode');
+                const icon = themeToggle.querySelector('i');
+                if(document.body.classList.contains('light-mode')) {
+                    icon.setAttribute('data-lucide', 'sun');
+                } else {
+                    icon.setAttribute('data-lucide', 'moon');
+                }
+                lucide.createIcons();
+            });
+        }
     </script>
 </body>
 </html>
