@@ -4,57 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FARANO | دروازه‌ای به دنیای علم و انرژی هسته‌ای</title>
-    <!-- فونت‌ها -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    <!-- آیکون‌ها (لوسید) -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- استایل اصلی -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- ================= هدر ================= -->
     <header>
         <div class="logo-area">
             <i data-lucide="atom" class="logo-icon"></i>
             <div class="logo-text">FARANO</div>
         </div>
 
-        <nav class="nav-links">
+        <nav class="nav-links" id="navLinks">
             <a href="#" class="active">خانه</a>
             <a href="#">آموزش</a>
             <a href="#">آزمایشگاه مجازی</a>
             <a href="#">آزمون‌ها</a>
             <a href="#">منابع علمی</a>
             <a href="#">درباره ما</a>
-            <a href="#">تماس با ما</a>
         </nav>
 
         <div class="header-tools">
             <div class="search-bar">
                 <i data-lucide="search" size="16"></i>
-                <input type="text" placeholder="جستجو در سایت...">
+                <input type="text" placeholder="جستجو...">
             </div>
-            <button class="icon-btn"><i data-lucide="moon" size="18"></i></button>
+            <button class="icon-btn" id="themeToggle"><i data-lucide="moon" size="18"></i></button>
             <button class="icon-btn"><i data-lucide="user" size="18"></i></button>
+            <button class="icon-btn mobile-menu-btn" id="menuToggle"><i data-lucide="menu" size="18"></i></button>
         </div>
     </header>
 
-    <!-- ================= بخش هیرو ================= -->
     <section class="hero">
         <div class="hero-visual"></div>
         <div class="hero-content">
             <h1 class="hero-title-en">FARANO</h1>
             <h2 class="hero-title-fa">دروازه‌ای به دنیای شگفت‌انگیز<br>علم و انرژی هسته‌ای</h2>
             <p class="hero-desc">یادگیری، کشف، تجربه... با FARANO، علم را ساده‌تر از همیشه تجربه کنید.</p>
-            <a href="#" class="btn-main">شروع یادگیری <i data-lucide="chevron-left" size="20"></i></a>
+            <a href="pages/academy.html" class="btn-main">شروع یادگیری <i data-lucide="chevron-left" size="20"></i></a>
         </div>
     </section>
 
-    <!-- ================= کارت‌های ۴ گانه ================= -->
     <section class="features-grid">
-        <a href="#" class="card-glass">
+        <a href="pages/academy.html" class="card-glass">
             <div class="card-info">
                 <i data-lucide="graduation-cap" class="card-icon"></i>
                 <div class="card-text">
@@ -65,7 +59,7 @@
             <i data-lucide="chevron-left" class="card-arrow"></i>
         </a>
 
-        <a href="#" class="card-glass">
+        <a href="pages/laboratory.html" class="card-glass">
             <div class="card-info">
                 <i data-lucide="flask-conical" class="card-icon"></i>
                 <div class="card-text">
@@ -76,7 +70,7 @@
             <i data-lucide="chevron-left" class="card-arrow"></i>
         </a>
 
-        <a href="#" class="card-glass">
+        <a href="pages/quizzes.html" class="card-glass">
             <div class="card-info">
                 <i data-lucide="clipboard-check" class="card-icon"></i>
                 <div class="card-text">
@@ -87,7 +81,7 @@
             <i data-lucide="chevron-left" class="card-arrow"></i>
         </a>
 
-        <a href="#" class="card-glass">
+        <a href="pages/data-center.html" class="card-glass">
             <div class="card-info">
                 <i data-lucide="bar-chart-3" class="card-icon"></i>
                 <div class="card-text">
@@ -99,10 +93,7 @@
         </a>
     </section>
 
-    <!-- ================= بخش‌های پایینی (۳ پنل) ================= -->
     <section class="bottom-grid">
-        
-        <!-- پنل مقالات -->
         <div class="panel">
             <div class="panel-header">
                 <h3 class="panel-title">آخرین مقالات</h3>
@@ -118,7 +109,6 @@
             </div>
         </div>
 
-        <!-- پنل شبیه‌ساز -->
         <div class="panel">
             <div class="panel-header">
                 <h3 class="panel-title">شبیه‌سازی تعاملی</h3>
@@ -132,7 +122,6 @@
             </div>
         </div>
 
-        <!-- پنل درباره ما -->
         <div class="panel">
             <div class="panel-header">
                 <h3 class="panel-title">درباره FARANO</h3>
@@ -143,10 +132,8 @@
             </p>
             <button class="btn-outline">بیشتر بخوانید</button>
         </div>
-
     </section>
 
-    <!-- ================= فوتر ================= -->
     <footer>
         <div class="footer-social">
             <i data-lucide="send"></i>
@@ -158,9 +145,29 @@
         <div>تمامی حقوق محفوظ است © 2025 FARANO</div>
     </footer>
 
-    <!-- اسکریپت فعال‌سازی آیکون‌ها -->
     <script>
         lucide.createIcons();
+
+        // اسکریپت منوی موبایل
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('mobile-active');
+        });
+
+        // اسکریپت تغییر تم (دارک/لایت)
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            // تغییر آیکون
+            const icon = themeToggle.querySelector('i');
+            if(document.body.classList.contains('light-mode')) {
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons(); // رفرش آیکون‌ها
+        });
     </script>
 </body>
 </html>
