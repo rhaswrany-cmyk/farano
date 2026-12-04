@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FARANO | دروازه‌ای به دنیای علم و انرژی هسته‌ای</title>
+    <title>FARANO | شاهکار علم و انرژی هسته‌ای</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- کتابخانه Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- کتابخانه GSAP برای انیمیشن‌های نرم -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <header>
+    <header class="main-header">
         <div class="logo-area">
             <a href="index.html" style="display: flex; align-items: center; gap: 10px;">
                 <i data-lucide="atom" class="logo-icon"></i>
@@ -28,137 +32,173 @@
         </nav>
 
         <div class="header-tools">
-            <div class="search-bar">
+            <div class="search-container">
+                <input type="text" placeholder="جستجو در دنیای فرانو...">
                 <i data-lucide="search" size="16"></i>
-                <input type="text" placeholder="جستجو...">
             </div>
             <button class="icon-btn" id="themeToggle"><i data-lucide="moon" size="18"></i></button>
             <button class="icon-btn mobile-menu-btn" id="menuToggle"><i data-lucide="menu" size="18"></i></button>
         </div>
     </header>
 
-    <section class="hero">
-        <div class="hero-visual"></div>
+    <!-- بخش هیرو (شاهکار سه‌بعدی) -->
+    <section class="hero-section">
+        <div id="webgl-container"></div> <!-- موتور رندر Three.js -->
+        
         <div class="hero-content">
+            <div class="badge">نسل جدید آموزش علوم هسته‌ای</div>
             <h1 class="hero-title-en">FARANO<span>.</span></h1>
             <h2 class="hero-title-fa">دروازه‌ای به دنیای شگفت‌انگیز<br>علم و انرژی هسته‌ای</h2>
-            <p class="hero-desc">اکوسیستم دیجیتال آموزش، کاوش و شبیه‌سازی علوم هسته‌ای و فناوری‌های صلح‌آمیز. با FARANO، علم را ساده‌تر از همیشه تجربه کنید.</p>
-            <a href="pages/academy.html" class="btn-main">شروع کاوش <i data-lucide="arrow-left" size="20"></i></a>
+            <p class="hero-desc">اکوسیستم دیجیتال آموزش، کاوش و شبیه‌سازی علوم هسته‌ای و فناوری‌های صلح‌آمیز. با FARANO، آینده را در دستان خود بگیرید.</p>
+            <div class="hero-buttons">
+                <a href="pages/academy.html" class="btn-primary">شروع کاوش <i data-lucide="arrow-left" size="18"></i></a>
+                <a href="pages/laboratory.html" class="btn-secondary">مشاهده آزمایشگاه</a>
+            </div>
         </div>
     </section>
 
-    <section class="features-grid">
-        <a href="pages/academy.html" class="card-glass">
-            <div class="card-info">
-                <i data-lucide="graduation-cap" class="card-icon"></i>
-                <div class="card-text">
-                    <h3>آکادمی علمی</h3>
-                    <p>آموزش مفاهیم پایه</p>
-                </div>
-            </div>
-            <i data-lucide="chevron-left" class="card-arrow"></i>
-        </a>
-
-        <a href="pages/laboratory.html" class="card-glass">
-            <div class="card-info">
-                <i data-lucide="flask-conical" class="card-icon"></i>
-                <div class="card-text">
-                    <h3>آزمایشگاه مجازی</h3>
-                    <p>شبیه‌سازی تعاملی</p>
-                </div>
-            </div>
-            <i data-lucide="chevron-left" class="card-arrow"></i>
-        </a>
-
-        <a href="pages/quizzes.html" class="card-glass">
-            <div class="card-info">
-                <i data-lucide="clipboard-check" class="card-icon"></i>
-                <div class="card-text">
-                    <h3>مرکز آزمون</h3>
-                    <p>سنجش دانش شما</p>
-                </div>
-            </div>
-            <i data-lucide="chevron-left" class="card-arrow"></i>
-        </a>
-
-        <a href="pages/data-center.html" class="card-glass">
-            <div class="card-info">
-                <i data-lucide="bar-chart-3" class="card-icon"></i>
-                <div class="card-text">
-                    <h3>داده‌های علمی</h3>
-                    <p>منابع و مقالات</p>
-                </div>
-            </div>
-            <i data-lucide="chevron-left" class="card-arrow"></i>
-        </a>
-    </section>
-
-    <section class="bottom-grid">
-        <div class="panel">
-            <div class="panel-header">
-                <h3 class="panel-title">آخرین مقالات</h3>
-                <a href="#" class="panel-link">مشاهده همه</a>
-            </div>
-            <div class="article-item">
-                <img src="https://images.unsplash.com/photo-1614728263952-84ea256f9679?q=80&w=200&auto=format&fit=crop" alt="اتم" class="article-img">
-                <div class="article-info">
-                    <h4>فیزیک هسته‌ای چیست؟</h4>
-                    <span class="article-date">۱۴۰۴/۰۵/۱۰</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-header">
-                <h3 class="panel-title">شبیه‌سازی تعاملی</h3>
-                <a href="pages/laboratory.html" class="panel-link">مشاهده کامل</a>
-            </div>
-            <div class="simulation-box">
-                <div class="atom-core"></div>
-                <div class="orbit orbit-1"><div class="electron"></div></div>
-                <div class="orbit orbit-2"><div class="electron"></div></div>
-                <div class="orbit orbit-3"><div class="electron"></div></div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-header">
-                <h3 class="panel-title">چرا FARANO؟</h3>
-                <i data-lucide="atom" style="color: var(--emerald);"></i>
-            </div>
-            <p class="about-text">
-                ما با تکیه بر فناوری‌های وب مدرن و طراحی رابط کاربری بدیع، تلاش می‌کنیم تجربه‌ای متفاوت و جذاب از یادگیری علوم هسته‌ای را برای دانش‌آموزان فراهم کنیم.
-            </p>
-            <a href="pages/about.html" class="btn-outline">بیشتر بخوانید</a>
-        </div>
-    </section>
-
-    <footer>
-        <div class="footer-social">
-            <i data-lucide="send"></i>
-            <i data-lucide="instagram"></i>
-            <i data-lucide="github"></i>
-        </div>
-        <div style="color: var(--emerald); font-size: 0.8rem; letter-spacing: 2px;">با علم، آینده‌ای روشن‌تر بسازیم ...</div>
-        <div>© 2025 FARANO. تمامی حقوق محفوظ است.</div>
-    </footer>
-
+    <!-- کدهای موتور گرافیک سه‌بعدی -->
     <script>
-        lucide.createIcons();
-        const menuToggle = document.getElementById('menuToggle');
-        const navLinks = document.getElementById('navLinks');
-        if(menuToggle && navLinks) {
-            menuToggle.addEventListener('click', () => { navLinks.classList.toggle('mobile-active'); });
+        // 1. تنظیمات اولیه
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        
+        // اضافه کردن Fog برای عمق دادن به فضا
+        scene.fog = new THREE.FogExp2(0x020705, 0.002);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 10;
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // بهینه‌سازی برای موبایل
+        container.appendChild(renderer.domElement);
+
+        // 2. ساخت هسته مرکزی (Nucleus)
+        const nucleusGeometry = new THREE.IcosahedronGeometry(1.5, 2);
+        const nucleusMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x00D68F, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.8
+        });
+        const nucleus = new THREE.Mesh(nucleusGeometry, nucleusMaterial);
+        scene.add(nucleus);
+
+        // 3. ساخت ذرات اطراف (Electron Cloud)
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 5000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i = 0; i < particlesCount * 3; i++) {
+            // تولید اعداد تصادفی در یک کره
+            const radius = 4 + Math.random() * 4;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos((Math.random() * 2) - 1);
+            
+            posArray[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+            posArray[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+            posArray[i * 3 + 2] = radius * Math.cos(phi);
         }
-        const themeToggle = document.getElementById('themeToggle');
-        if(themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                document.body.classList.toggle('light-mode');
-                const icon = themeToggle.querySelector('i');
-                icon.setAttribute('data-lucide', document.body.classList.contains('light-mode') ? 'sun' : 'moon');
-                lucide.createIcons();
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.02,
+            color: 0x42F5B0,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // 4. ساخت مدارها (Orbits)
+        const rings = [];
+        const ringCount = 3;
+        
+        for(let i = 0; i < ringCount; i++) {
+            const ringGeometry = new THREE.TorusGeometry(3 + i * 1.5, 0.01, 16, 100);
+            const ringMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00D68F, 
+                transparent: true, 
+                opacity: 0.3 - (i * 0.05)
             });
+            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            
+            // زاویه دادن به هر مدار
+            ring.rotation.x = Math.PI / (2 + i);
+            ring.rotation.y = Math.PI / (4 + i);
+            
+            rings.push(ring);
+            scene.add(ring);
         }
+
+        // 5. تعامل با موس و لمس
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetRotateX = 0;
+        let targetRotateY = 0;
+
+        window.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) - 0.5;
+            mouseY = (event.clientY / window.innerHeight) - 0.5;
+            targetRotateY = mouseX * 2;
+            targetRotateX = mouseY * 2;
+        });
+
+        window.addEventListener('touchmove', (event) => {
+            if(event.touches.length > 0) {
+                mouseX = (event.touches[0].clientX / window.innerWidth) - 0.5;
+                mouseY = (event.touches[0].clientY / window.innerHeight) - 0.5;
+                targetRotateY = mouseX * 2;
+                targetRotateX = mouseY * 2;
+            }
+        });
+
+        // 6. حلقه انیمیشن (Animation Loop)
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const elapsedTime = clock.getElapsedTime();
+
+            // چرخش خودکار هسته
+            nucleus.rotation.y = elapsedTime * 0.2;
+            nucleus.rotation.x = elapsedTime * 0.1;
+
+            // چرخش ذرات
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+
+            // چرخش مدارها
+            rings.forEach((ring, index) => {
+                ring.rotation.z = elapsedTime * (0.1 + index * 0.05);
+            });
+
+            // حرکت نرم دوربین به سمت موس (Parallax)
+            camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // 7. ریسایز کردن صفحه
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // اسکریپت‌های منو و لوسید
+        lucide.createIcons();
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('mobile-active');
+        });
     </script>
 </body>
 </html>
