@@ -1,204 +1,747 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FARANO | شاهکار علم و انرژی هسته‌ای</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- کتابخانه Three.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- کتابخانه GSAP برای انیمیشن‌های نرم -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FARANO | Atom Simulator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Vazirmatn:wght@300;400;700&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000000;
+    overflow: hidden;
+    font-family: 'Vazirmatn', sans-serif;
+    height: 100vh;
+    width: 100vw;
+    cursor: grab;
+  }
+  body:active { cursor: grabbing; }
+
+  #canvas {
+    display: block;
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  /* 🎀 داشبورد بسیار ظریف و کوچک در گوشه بالا-چپ 🎀 */
+  .dashboard {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 10;
+    background: rgba(10, 15, 20, 0.4);
+    padding: 15px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    color: #fff;
+    min-width: 180px;
+    pointer-events: auto;
+    transition: opacity 0.3s;
+    opacity: 0.8; /* کمی محو برای اینکه مزاحم اتم نشه */
+  }
+  .dashboard:hover { opacity: 1; }
+
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  
+  .element-name {
+    font-size: 0.75rem;
+    color: #00e5ff;
+    letter-spacing: 1px;
+    font-weight: 300;
+  }
+  
+  .isotope-symbol {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    display: flex;
+    align-items: center;
+    line-height: 1;
+  }
+  .isotope-symbol sup {
+    font-size: 0.6rem;
+    color: #00e5ff;
+    margin-right: 2px;
+    font-weight: 400;
+  }
+  .isotope-symbol sub {
+    font-size: 0.6rem;
+    color: #8899aa;
+    margin-left: 2px;
+    font-weight: 400;
+  }
+
+  .dash-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dash-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+  
+  .dash-label { color: #667788; }
+  
+  .dash-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  
+  .dash-value.gold { color: #ffd700; }
+  .dash-value.cyan { color: #00e5ff; }
+  .dash-value.red { color: #ff3366; }
+  .dash-value.green { color: #00ff88; }
+
+  .dash-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+    margin: 6px 0;
+  }
+
+  /* 🎀 پنل کنترل پایین - جمع‌وجور 🎀 */
+  .controls-panel {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+    background: rgba(10, 15, 20, 0.5);
+    padding: 8px 15px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .controls-panel:hover { opacity: 1; }
+  
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 3px;
+  }
+
+  .btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  
+  .btn:hover { transform: scale(1.1); background: rgba(255,255,255,0.1); }
+  .btn:active { transform: scale(0.95); }
+  
+  .btn.gold { color: #ffd700; border-color: rgba(255, 215, 0, 0.2); }
+  .btn.white { color: #ffffff; border-color: rgba(255, 255, 255, 0.2); }
+  .btn.cyan { color: #00e5ff; border-color: rgba(0, 229, 255, 0.2); }
+  
+  .divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 0 2px;
+  }
+
+  @media (max-width: 768px) {
+    .dashboard { top: 10px; left: 10px; padding: 10px 15px; min-width: 150px; }
+    .controls-panel { bottom: 15px; padding: 6px 12px; }
+  }
+</style>
 </head>
 <body>
 
-    <header class="main-header">
-        <div class="logo-area">
-            <a href="index.html" style="display: flex; align-items: center; gap: 10px;">
-                <i data-lucide="atom" class="logo-icon"></i>
-                <div class="logo-text">FARANO<span>.</span></div>
-            </a>
-        </div>
+<canvas id="canvas"></canvas>
 
-        <nav class="nav-links" id="navLinks">
-            <a href="index.html" class="active">خانه</a>
-            <a href="pages/academy.html">آموزش</a>
-            <a href="pages/laboratory.html">آزمایشگاه</a>
-            <a href="pages/quizzes.html">آزمون‌ها</a>
-            <a href="pages/data-center.html">داده‌ها</a>
-            <a href="pages/about.html">درباره ما</a>
-        </nav>
+<!-- 🎀 داشبورد کوچک و ظریف 🎀 -->
+<div class="dashboard">
+  <div class="dash-header">
+    <div class="element-name" id="el-name">اورانیوم</div>
+    <div class="isotope-symbol" id="el-isotope"><sup>235</sup>U<sub>92</sub></div>
+  </div>
+  
+  <div class="dash-grid">
+    <div class="dash-row">
+      <span class="dash-label">پروتون</span>
+      <span class="dash-value gold" id="val-protons">92</span>
+    </div>
+    <div class="dash-row">
+      <span class="dash-label">نوترون</span>
+      <span class="dash-value cyan" id="val-neutrons">143</span>
+    </div>
+    <div class="dash-row">
+      <span class="dash-label">الکترون</span>
+      <span class="dash-value red" id="val-electrons">92</span>
+    </div>
+    <div class="dash-divider"></div>
+    <div class="dash-row">
+      <span class="dash-label">جرم اتمی</span>
+      <span class="dash-value" id="val-mass">235</span>
+    </div>
+    <div class="dash-row">
+      <span class="dash-label">بار</span>
+      <span class="dash-value green" id="val-charge">خنثی</span>
+    </div>
+  </div>
+</div>
 
-        <div class="header-tools">
-            <div class="search-container">
-                <input type="text" placeholder="جستجو در دنیای فرانو...">
-                <i data-lucide="search" size="16"></i>
-            </div>
-            <button class="icon-btn" id="themeToggle"><i data-lucide="moon" size="18"></i></button>
-            <button class="icon-btn mobile-menu-btn" id="menuToggle"><i data-lucide="menu" size="18"></i></button>
-        </div>
-    </header>
+<!-- 🎀 پنل کنترل پایین 🎀 -->
+<div class="controls-panel">
+  <div class="control-group">
+    <div class="btn-group">
+      <button class="btn gold" onclick="modifyParticle('proton', 1)">+</button>
+      <button class="btn" onclick="modifyParticle('proton', -1)">-</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="control-group">
+    <div class="btn-group">
+      <button class="btn white" onclick="modifyParticle('neutron', 1)">+</button>
+      <button class="btn" onclick="modifyParticle('neutron', -1)">-</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="control-group">
+    <div class="btn-group">
+      <button class="btn cyan" onclick="modifyParticle('electron', 1)">+</button>
+      <button class="btn" onclick="modifyParticle('electron', -1)">-</button>
+    </div>
+  </div>
+</div>
 
-    <!-- بخش هیرو (شاهکار سه‌بعدی) -->
-    <section class="hero-section">
-        <div id="webgl-container"></div> <!-- موتور رندر Three.js -->
-        
-        <div class="hero-content">
-            <div class="badge">نسل جدید آموزش علوم هسته‌ای</div>
-            <h1 class="hero-title-en">FARANO<span>.</span></h1>
-            <h2 class="hero-title-fa">دروازه‌ای به دنیای شگفت‌انگیز<br>علم و انرژی هسته‌ای</h2>
-            <p class="hero-desc">اکوسیستم دیجیتال آموزش، کاوش و شبیه‌سازی علوم هسته‌ای و فناوری‌های صلح‌آمیز. با FARANO، آینده را در دستان خود بگیرید.</p>
-            <div class="hero-buttons">
-                <a href="pages/academy.html" class="btn-primary">شروع کاوش <i data-lucide="arrow-left" size="18"></i></a>
-                <a href="pages/laboratory.html" class="btn-secondary">مشاهده آزمایشگاه</a>
-            </div>
-        </div>
-    </section>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
 
-    <!-- کدهای موتور گرافیک سه‌بعدی -->
-    <script>
-        // 1. تنظیمات اولیه
-        const container = document.getElementById('webgl-container');
-        const scene = new THREE.Scene();
-        
-        // اضافه کردن Fog برای عمق دادن به فضا
-        scene.fog = new THREE.FogExp2(0x020705, 0.002);
+let W, H, CX, CY;
+let time = 0;
 
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.z = 10;
+// زوم
+let zoomLevel = 1;
+let targetZoom = 1;
 
-        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // بهینه‌سازی برای موبایل
-        container.appendChild(renderer.domElement);
+// 🎀 فیزیک چرخش بسیار نرم 🎀
+let rotX = 0.3;
+let rotY = 0;
+let velX = 0;
+let velY = 0;
+let isDragging = false;
+let lastMouse = { x: 0, y: 0 };
+let autoRotSpeed = 0.002;
 
-        // 2. ساخت هسته مرکزی (Nucleus)
-        const nucleusGeometry = new THREE.IcosahedronGeometry(1.5, 2);
-        const nucleusMaterial = new THREE.MeshBasicMaterial({ 
-            color: 0x00D68F, 
-            wireframe: true,
-            transparent: true,
-            opacity: 0.8
-        });
-        const nucleus = new THREE.Mesh(nucleusGeometry, nucleusMaterial);
-        scene.add(nucleus);
+// ضریب اصطکاک برای توقف نرم (هرچی به ۱ نزدیک‌تر باشه، دیرتر متوقف میشه)
+const friction = 0.96; 
 
-        // 3. ساخت ذرات اطراف (Electron Cloud)
-        const particlesGeometry = new THREE.BufferGeometry();
-        const particlesCount = 5000;
-        const posArray = new Float32Array(particlesCount * 3);
+// ذرات
+let nucleons = [];
+let electrons = [];
+let stars = [];
 
-        for(let i = 0; i < particlesCount * 3; i++) {
-            // تولید اعداد تصادفی در یک کره
-            const radius = 4 + Math.random() * 4;
-            const theta = Math.random() * Math.PI * 2;
-            const phi = Math.acos((Math.random() * 2) - 1);
-            
-            posArray[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-            posArray[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-            posArray[i * 3 + 2] = radius * Math.cos(phi);
-        }
+const GOLD = '#ffd700';
+const CYAN = '#00e5ff';
+const WHITE = '#ffffff';
 
-        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        
-        const particlesMaterial = new THREE.PointsMaterial({
-            size: 0.02,
-            color: 0x42F5B0,
-            transparent: true,
-            opacity: 0.6,
-            blending: THREE.AdditiveBlending
-        });
+let atomData = {
+  protons: 92,
+  neutrons: 143,
+  electrons: 92
+};
 
-        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-        scene.add(particlesMesh);
+const ELEMENTS = [
+  { z: 0, symbol: 'n', name: 'نوترون آزاد' }, { z: 1, symbol: 'H', name: 'هیدروژن' }, { z: 2, symbol: 'He', name: 'هلیوم' },
+  { z: 3, symbol: 'Li', name: 'لیتیوم' }, { z: 4, symbol: 'Be', name: 'بریلیوم' }, { z: 5, symbol: 'B', name: 'بور' },
+  { z: 6, symbol: 'C', name: 'کربن' }, { z: 7, symbol: 'N', name: 'نیتروژن' }, { z: 8, symbol: 'O', name: 'اکسیژن' },
+  { z: 9, symbol: 'F', name: 'فلوئور' }, { z: 10, symbol: 'Ne', name: 'نئون' }, { z: 11, symbol: 'Na', name: 'سدیم' },
+  { z: 12, symbol: 'Mg', name: 'منیزیم' }, { z: 13, symbol: 'Al', name: 'آلومینیوم' }, { z: 14, symbol: 'Si', name: 'سیلیسیم' },
+  { z: 15, symbol: 'P', name: 'فسفر' }, { z: 16, symbol: 'S', name: 'گوگرد' }, { z: 17, symbol: 'Cl', name: 'کلر' },
+  { z: 18, symbol: 'Ar', name: 'آرگون' }, { z: 19, symbol: 'K', name: 'پتاسیم' }, { z: 20, symbol: 'Ca', name: 'کلسیم' },
+  { z: 21, symbol: 'Sc', name: 'اسکاندیم' }, { z: 22, symbol: 'Ti', name: 'تیتانیوم' }, { z: 23, symbol: 'V', name: 'وانادیم' },
+  { z: 24, symbol: 'Cr', name: 'کروم' }, { z: 25, symbol: 'Mn', name: 'منگنز' }, { z: 26, symbol: 'Fe', name: 'آهن' },
+  { z: 27, symbol: 'Co', name: 'کبالت' }, { z: 28, symbol: 'Ni', name: 'نیکل' }, { z: 29, symbol: 'Cu', name: 'مس' },
+  { z: 30, symbol: 'Zn', name: 'روی' }, { z: 31, symbol: 'Ga', name: 'گالیم' }, { z: 32, symbol: 'Ge', name: 'ژرمانیم' },
+  { z: 33, symbol: 'As', name: 'آرسنیک' }, { z: 34, symbol: 'Se', name: 'سلنیوم' }, { z: 35, symbol: 'Br', name: 'برم' },
+  { z: 36, symbol: 'Kr', name: 'کریپتون' }, { z: 37, symbol: 'Rb', name: 'روبیدیم' }, { z: 38, symbol: 'Sr', name: 'استرانسیم' },
+  { z: 39, symbol: 'Y', name: 'ایتریم' }, { z: 40, symbol: 'Zr', name: 'زیرکونیوم' }, { z: 41, symbol: 'Nb', name: 'نیوبیم' },
+  { z: 42, symbol: 'Mo', name: 'مولیبدن' }, { z: 43, symbol: 'Tc', name: 'تکنسیوم' }, { z: 44, symbol: 'Ru', name: 'روتنیم' },
+  { z: 45, symbol: 'Rh', name: 'رودیم' }, { z: 46, symbol: 'Pd', name: 'پالادیم' }, { z: 47, symbol: 'Ag', name: 'نقره' },
+  { z: 48, symbol: 'Cd', name: 'کادمیم' }, { z: 49, symbol: 'In', name: 'ایندیم' }, { z: 50, symbol: 'Sn', name: 'قلع' },
+  { z: 51, symbol: 'Sb', name: 'آنیموان' }, { z: 52, symbol: 'Te', name: 'تلوریم' }, { z: 53, symbol: 'I', name: 'ید' },
+  { z: 54, symbol: 'Xe', name: 'زنون' }, { z: 55, symbol: 'Cs', name: 'سزیم' }, { z: 56, symbol: 'Ba', name: 'باریم' },
+  { z: 57, symbol: 'La', name: 'لانتان' }, { z: 58, symbol: 'Ce', name: 'سریم' }, { z: 59, symbol: 'Pr', name: 'پرازئودیمیم' },
+  { z: 60, symbol: 'Nd', name: 'نئودیمیم' }, { z: 61, symbol: 'Pm', name: 'پرومتیم' }, { z: 62, symbol: 'Sm', name: 'ساماریم' },
+  { z: 63, symbol: 'Eu', name: 'اروپیم' }, { z: 64, symbol: 'Gd', name: 'گادولینیم' }, { z: 65, symbol: 'Tb', name: 'تربیم' },
+  { z: 66, symbol: 'Dy', name: 'دیسپروزیم' }, { z: 67, symbol: 'Ho', name: 'هولمیم' }, { z: 68, symbol: 'Er', name: 'اربیم' },
+  { z: 69, symbol: 'Tm', name: 'تولیم' }, { z: 70, symbol: 'Yb', name: 'ایتربیم' }, { z: 71, symbol: 'Lu', name: 'لوتتیم' },
+  { z: 72, symbol: 'Hf', name: 'هافنیم' }, { z: 73, symbol: 'Ta', name: 'تانتال' }, { z: 74, symbol: 'W', name: 'تنگستن' },
+  { z: 75, symbol: 'Re', name: 'رنیوم' }, { z: 76, symbol: 'Os', name: 'اسمیوم' }, { z: 77, symbol: 'Ir', name: 'ایریدیم' },
+  { z: 78, symbol: 'Pt', name: 'پلاتین' }, { z: 79, symbol: 'Au', name: 'طلا' }, { z: 80, symbol: 'Hg', name: 'جیوه' },
+  { z: 81, symbol: 'Tl', name: 'تالیم' }, { z: 82, symbol: 'Pb', name: 'سرب' }, { z: 83, symbol: 'Bi', name: 'بیسموت' },
+  { z: 84, symbol: 'Po', name: 'پولونیوم' }, { z: 85, symbol: 'At', name: 'استاتین' }, { z: 86, symbol: 'Rn', name: 'رادون' },
+  { z: 87, symbol: 'Fr', name: 'فرانسیم' }, { z: 88, symbol: 'Ra', name: 'رادیوم' }, { z: 89, symbol: 'Ac', name: 'اکتینیم' },
+  { z: 90, symbol: 'Th', name: 'توریم' }, { z: 91, symbol: 'Pa', name: 'پروتاکتینیم' }, { z: 92, symbol: 'U', name: 'اورانیوم' }
+];
 
-        // 4. ساخت مدارها (Orbits)
-        const rings = [];
-        const ringCount = 3;
-        
-        for(let i = 0; i < ringCount; i++) {
-            const ringGeometry = new THREE.TorusGeometry(3 + i * 1.5, 0.01, 16, 100);
-            const ringMaterial = new THREE.MeshBasicMaterial({ 
-                color: 0x00D68F, 
-                transparent: true, 
-                opacity: 0.3 - (i * 0.05)
-            });
-            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-            
-            // زاویه دادن به هر مدار
-            ring.rotation.x = Math.PI / (2 + i);
-            ring.rotation.y = Math.PI / (4 + i);
-            
-            rings.push(ring);
-            scene.add(ring);
-        }
+const baseOrbitConfig = [
+  { radius: 0.30, tiltX: 0.5, tiltY: 0.2, color: GOLD, speed: 0.02 },
+  { radius: 0.38, tiltX: -0.4, tiltY: 0.8, color: CYAN, speed: -0.015 },
+  { radius: 0.44, tiltX: 0.1, tiltY: -0.5, color: WHITE, speed: 0.012 }
+];
 
-        // 5. تعامل با موس و لمس
-        let mouseX = 0;
-        let mouseY = 0;
-        let targetRotateX = 0;
-        let targetRotateY = 0;
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+  CX = W / 2;
+  CY = H / 2;
+  initScene();
+}
+window.addEventListener('resize', resize);
 
-        window.addEventListener('mousemove', (event) => {
-            mouseX = (event.clientX / window.innerWidth) - 0.5;
-            mouseY = (event.clientY / window.innerHeight) - 0.5;
-            targetRotateY = mouseX * 2;
-            targetRotateX = mouseY * 2;
-        });
+window.addEventListener('wheel', (e) => {
+  targetZoom -= e.deltaY * 0.001;
+  targetZoom = Math.max(0.3, Math.min(3, targetZoom));
+}, { passive: true });
 
-        window.addEventListener('touchmove', (event) => {
-            if(event.touches.length > 0) {
-                mouseX = (event.touches[0].clientX / window.innerWidth) - 0.5;
-                mouseY = (event.touches[0].clientY / window.innerHeight) - 0.5;
-                targetRotateY = mouseX * 2;
-                targetRotateX = mouseY * 2;
-            }
-        });
+let initialPinchDistance = 0;
+let initialZoom = 1;
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    initialPinchDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    initialZoom = targetZoom;
+  } else if (e.touches.length === 1) {
+    startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: true });
+window.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2) {
+    const currentDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    targetZoom = initialZoom * (currentDistance / initialPinchDistance);
+    targetZoom = Math.max(0.3, Math.min(3, targetZoom));
+  } else if (e.touches.length === 1) {
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: true });
 
-        // 6. حلقه انیمیشن (Animation Loop)
-        const clock = new THREE.Clock();
+// 🎀 منطق حرکت نرم با موس 🎀
+function startDrag(x, y) { 
+  isDragging = true; 
+  lastMouse.x = x; 
+  lastMouse.y = y; 
+}
 
-        function animate() {
-            requestAnimationFrame(animate);
-            
-            const elapsedTime = clock.getElapsedTime();
+function moveDrag(x, y) {
+  if (!isDragging) return;
+  const dx = x - lastMouse.x;
+  const dy = y - lastMouse.y;
+  
+  // ضریب 0.004 برای نرمی و دقت بالا
+  velY = dx * 0.004;
+  velX = dy * 0.004;
+  
+  lastMouse.x = x; 
+  lastMouse.y = y;
+}
 
-            // چرخش خودکار هسته
-            nucleus.rotation.y = elapsedTime * 0.2;
-            nucleus.rotation.x = elapsedTime * 0.1;
+function endDrag() { 
+  isDragging = false; 
+  // هنگام رها کردن، سرعت رو حفظ می‌کنیم تا با اصطکاک متوقف بشه
+}
 
-            // چرخش ذرات
-            particlesMesh.rotation.y = elapsedTime * 0.05;
+canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+window.addEventListener('mouseup', endDrag);
+window.addEventListener('touchend', endDrag);
 
-            // چرخش مدارها
-            rings.forEach((ring, index) => {
-                ring.rotation.z = elapsedTime * (0.1 + index * 0.05);
-            });
+function rotate3D(x, y, z, angleX, angleY) {
+  let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  let y1 = y * cosX - z * sinX;
+  let z1 = y * sinX + z * cosX;
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let x2 = x * cosY + z1 * sinY;
+  let z2 = -x * sinY + z1 * cosY;
+  return { x: x2, y: y1, z: z2 };
+}
 
-            // حرکت نرم دوربین به سمت موس (Parallax)
-            camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
-            camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
-            camera.lookAt(scene.position);
+function project(x, y, z) {
+  const perspective = 1000;
+  const scale = (perspective / (perspective + z)) * zoomLevel;
+  return { x: CX + x * scale, y: CY + y * scale, scale: scale, z: z };
+}
 
-            renderer.render(scene, camera);
-        }
+class Star {
+  constructor() {
+    this.x = (Math.random() - 0.5) * 3000;
+    this.y = (Math.random() - 0.5) * 3000;
+    this.z = (Math.random() - 0.5) * 3000;
+    this.size = Math.random() * 1.2 + 0.2;
+    this.twinkle = Math.random() * Math.PI * 2;
+  }
+  draw() {
+    const r = rotate3D(this.x, this.y, this.z, rotX, rotY);
+    const p = project(r.x, r.y, r.z);
+    if (p.z > -1500 && p.x > 0 && p.x < W && p.y > 0 && p.y < H) {
+      const alpha = Math.max(0.05, 1 - p.z / 2000) * (0.5 + 0.5 * Math.sin(time * 0.05 + this.twinkle));
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.6})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, this.size * p.scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
 
-        animate();
+class Nucleon {
+  constructor(type) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const r = Math.cbrt(Math.random()) * 35; 
+    this.baseX = Math.sin(phi) * Math.cos(theta) * r;
+    this.baseY = Math.sin(phi) * Math.sin(theta) * r;
+    this.baseZ = Math.cos(phi) * r;
+    this.size = Math.random() * 2 + 1.5;
+    this.type = type;
+    this.noise = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = Math.random() * 0.05 + 0.02;
+  }
+  draw() {
+    const wobble = 2;
+    const x = this.baseX + Math.sin(time * this.wobbleSpeed + this.noise) * wobble;
+    const y = this.baseY + Math.cos(time * this.wobbleSpeed + this.noise) * wobble;
+    const z = this.baseZ + Math.sin(time * this.wobbleSpeed * 0.8 + this.noise) * wobble;
 
-        // 7. ریسایز کردن صفحه
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+    const r = rotate3D(x, y, z, rotX, rotY);
+    const p = project(r.x, r.y, r.z);
+    
+    if (p.scale <= 0) return;
+    const size = this.size * p.scale;
 
-        // اسکریپت‌های منو و لوسید
-        lucide.createIcons();
-        document.getElementById('menuToggle').addEventListener('click', () => {
-            document.getElementById('navLinks').classList.toggle('mobile-active');
-        });
-    </script>
+    const grad = ctx.createRadialGradient(p.x - size*0.4, p.y - size*0.4, size*0.1, p.x, p.y, size);
+    
+    if (this.type === 'proton') {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.4, '#ffea70');
+      grad.addColorStop(1, '#d4af37');
+      ctx.shadowColor = '#ffd700';
+    } else {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.4, '#f0f0f0');
+      grad.addColorStop(1, '#a0a0a0');
+      ctx.shadowColor = '#ffffff';
+    }
+    
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+class Electron {
+  constructor(config, angleOffset) {
+    this.config = config;
+    this.angle = angleOffset;
+    this.radius = config.radius;
+    this.speed = config.speed;
+    this.color = config.color;
+    this.trail = [];
+    this.trailLength = 20;
+    this.size = 3;
+  }
+  
+  getPos() {
+    this.angle += this.speed;
+    let x = Math.cos(this.angle) * this.radius;
+    let y = Math.sin(this.angle) * this.radius;
+    let z = 0;
+
+    let y1 = y * Math.cos(this.config.tiltX) - z * Math.sin(this.config.tiltX);
+    let z1 = y * Math.sin(this.config.tiltX) + z * Math.cos(this.config.tiltX);
+    let x2 = x * Math.cos(this.config.tiltY) + z1 * Math.sin(this.config.tiltY);
+    let z2 = -x * Math.sin(this.config.tiltY) + z1 * Math.cos(this.config.tiltY);
+
+    const maxR = Math.min(W, H) * 0.9;
+    return { x: x2 * maxR, y: y1 * maxR, z: z2 * maxR };
+  }
+
+  update() {
+    const pos = this.getPos();
+    const rotated = rotate3D(pos.x, pos.y, pos.z, rotX, rotY);
+    this.trail.push({ x: rotated.x, y: rotated.y, z: rotated.z });
+    if (this.trail.length > this.trailLength) this.trail.shift();
+  }
+
+  draw() {
+    for (let i = 0; i < this.trail.length - 1; i++) {
+      const p1 = project(this.trail[i].x, this.trail[i].y, this.trail[i].z);
+      const p2 = project(this.trail[i+1].x, this.trail[i+1].y, this.trail[i+1].z);
+      if (p1.scale <= 0 || p2.scale <= 0) continue;
+
+      const progress = i / this.trail.length;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = this.color;
+      ctx.globalAlpha = progress * 0.8;
+      ctx.lineWidth = this.size * p1.scale * progress * 0.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    const head = this.trail[this.trail.length - 1];
+    if (!head) return;
+    const p = project(head.x, head.y, head.z);
+    if (p.scale <= 0) return;
+    
+    const size = this.size * p.scale;
+    
+    const grad = ctx.createRadialGradient(p.x - size*0.3, p.y - size*0.3, size*0.1, p.x, p.y, size);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(1, this.color);
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+}
+
+function updateDashboard() {
+  const z = atomData.protons;
+  const n = atomData.neutrons;
+  const e = atomData.electrons;
+  const massNumber = z + n;
+  const charge = z - e;
+  
+  let element = { symbol: '?', name: 'ناشناخته' };
+  if (z >= 0 && z < ELEMENTS.length) element = ELEMENTS[z];
+
+  document.getElementById('val-protons').innerText = z;
+  document.getElementById('val-neutrons').innerText = n;
+  document.getElementById('val-electrons').innerText = e;
+  document.getElementById('val-mass').innerText = massNumber;
+  document.getElementById('el-name').innerText = element.name;
+  
+  const isotopeEl = document.getElementById('el-isotope');
+  if (z === 0) {
+    isotopeEl.innerHTML = `<sup>${massNumber}</sup>n`;
+  } else {
+    isotopeEl.innerHTML = `<sup>${massNumber}</sup>${element.symbol}<sub>${z}</sub>`;
+  }
+
+  const chargeEl = document.getElementById('val-charge');
+  if (charge === 0) {
+    chargeEl.innerText = 'خنثی';
+    chargeEl.className = 'dash-value green';
+  } else if (charge > 0) {
+    chargeEl.innerText = `+${charge}`;
+    chargeEl.className = 'dash-value gold';
+  } else {
+    chargeEl.innerText = `${charge}`;
+    chargeEl.className = 'dash-value red';
+  }
+}
+
+function modifyParticle(type, amount) {
+  if (type === 'proton') {
+    if (atomData.protons + amount < 0) return;
+    atomData.protons += amount;
+    if (amount > 0) nucleons.push(new Nucleon('proton'));
+    else {
+      const idx = nucleons.findIndex(n => n.type === 'proton');
+      if (idx !== -1) nucleons.splice(idx, 1);
+    }
+  } 
+  else if (type === 'neutron') {
+    if (atomData.neutrons + amount < 0) return;
+    atomData.neutrons += amount;
+    if (amount > 0) nucleons.push(new Nucleon('neutron'));
+    else {
+      const idx = nucleons.findIndex(n => n.type === 'neutron');
+      if (idx !== -1) nucleons.splice(idx, 1);
+    }
+  } 
+  else if (type === 'electron') {
+    if (atomData.electrons + amount < 0) return;
+    atomData.electrons += amount;
+    if (amount > 0) {
+      const config = baseOrbitConfig[Math.floor(Math.random() * baseOrbitConfig.length)];
+      electrons.push(new Electron(config, Math.random() * Math.PI * 2));
+    } else {
+      if (electrons.length > 0) electrons.pop();
+    }
+  }
+  updateDashboard();
+}
+
+function initScene() {
+  stars = [];
+  for (let i = 0; i < 300; i++) stars.push(new Star());
+  
+  nucleons = [];
+  for (let i = 0; i < atomData.protons; i++) nucleons.push(new Nucleon('proton'));
+  for (let i = 0; i < atomData.neutrons; i++) nucleons.push(new Nucleon('neutron'));
+
+  electrons = [];
+  for (let i = 0; i < atomData.electrons; i++) {
+    const config = baseOrbitConfig[i % baseOrbitConfig.length];
+    electrons.push(new Electron(config, (i / atomData.electrons) * Math.PI * 2));
+  }
+  
+  updateDashboard();
+}
+
+function drawOrbits() {
+  const maxR = Math.min(W, H) * 0.9;
+  baseOrbitConfig.forEach(config => {
+    ctx.beginPath();
+    for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.05) {
+      let x = Math.cos(a) * config.radius * maxR;
+      let y = Math.sin(a) * config.radius * maxR;
+      let z = 0;
+      let y1 = y * Math.cos(config.tiltX) - z * Math.sin(config.tiltX);
+      let z1 = y * Math.sin(config.tiltX) + z * Math.cos(config.tiltX);
+      let x2 = x * Math.cos(config.tiltY) + z1 * Math.sin(config.tiltY);
+      let z2 = -x * Math.sin(config.tiltY) + z1 * Math.cos(config.tiltY);
+      const rot = rotate3D(x2, y1, z2, rotX, rotY);
+      const p = project(rot.x, rot.y, rot.z);
+      if (a === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = config.color;
+    ctx.globalAlpha = 0.3;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.globalAlpha = 0.1;
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+}
+
+function drawCoreGlow() {
+  const rot = rotate3D(0, 0, 0, rotX, rotY);
+  const p = project(rot.x, rot.y, rot.z);
+  
+  const baseRadius = 150 + (nucleons.length * 0.5);
+  const coreRadius = baseRadius * zoomLevel;
+  
+  const halo = ctx.createRadialGradient(p.x, p.y, 5, p.x, p.y, coreRadius);
+  halo.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  halo.addColorStop(0.2, 'rgba(255, 230, 100, 0.8)');
+  halo.addColorStop(0.5, 'rgba(255, 180, 0, 0.3)');
+  halo.addColorStop(0.8, 'rgba(0, 229, 255, 0.05)');
+  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, coreRadius, 0, Math.PI * 2);
+  ctx.fillStyle = halo;
+  ctx.fill();
+}
+
+function animate() {
+  time++;
+  zoomLevel += (targetZoom - zoomLevel) * 0.1;
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+  ctx.fillRect(0, 0, W, H);
+
+  // 🎀 فیزیک چرخش با اصطکاک (Inertia) 🎀
+  if (!isDragging) {
+    rotY += velY + autoRotSpeed;
+    rotX += velX;
+    
+    // اعمال اصطکاک برای توقف نرم و طبیعی
+    velX *= friction;
+    velY *= friction;
+    
+    // اگر سرعت خیلی کم شد، صفرش کن
+    if (Math.abs(velX) < 0.0001) velX = 0;
+    if (Math.abs(velY) < 0.0001) velY = 0;
+  } else {
+    rotY += velY;
+    rotX += velX;
+    velY = 0;
+    velX = 0;
+  }
+  rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, rotX));
+
+  stars.forEach(s => s.draw());
+  drawOrbits();
+  drawCoreGlow();
+
+  const sortedNucleons = nucleons.map(n => {
+    const r = rotate3D(n.baseX, n.baseY, n.baseZ, rotX, rotY);
+    return { nucleon: n, z: r.z };
+  }).sort((a, b) => b.z - a.z);
+  
+  sortedNucleons.forEach(item => item.nucleon.draw());
+
+  electrons.forEach(e => e.update());
+  const sortedElectrons = electrons.map(e => {
+    const head = e.trail[e.trail.length - 1];
+    return { electron: e, z: head ? head.z : 0 };
+  }).sort((a, b) => b.z - a.z);
+
+  sortedElectrons.forEach(item => item.electron.draw());
+
+  requestAnimationFrame(animate);
+}
+
+resize();
+animate();
+</script>
+
 </body>
 </html>
