@@ -2,746 +2,919 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>FARANO | Atom Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05090b">
+<title>FARANO | Global Atlas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Vazirmatn:wght@300;400;700&display=swap');
-  
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #000000;
-    overflow: hidden;
-    font-family: 'Vazirmatn', sans-serif;
-    height: 100vh;
-    width: 100vw;
-    cursor: grab;
-  }
-  body:active { cursor: grabbing; }
-
-  #canvas {
-    display: block;
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-
-  /* 🎀 داشبورد بسیار ظریف و کوچک در گوشه بالا-چپ 🎀 */
-  .dashboard {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    z-index: 10;
-    background: rgba(10, 15, 20, 0.4);
-    padding: 15px 20px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    color: #fff;
-    min-width: 180px;
-    pointer-events: auto;
-    transition: opacity 0.3s;
-    opacity: 0.8; /* کمی محو برای اینکه مزاحم اتم نشه */
-  }
-  .dashboard:hover { opacity: 1; }
-
-  .dash-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-  }
-  
-  .element-name {
-    font-size: 0.75rem;
-    color: #00e5ff;
-    letter-spacing: 1px;
-    font-weight: 300;
-  }
-  
-  .isotope-symbol {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #ffd700;
-    text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
-    display: flex;
-    align-items: center;
-    line-height: 1;
-  }
-  .isotope-symbol sup {
-    font-size: 0.6rem;
-    color: #00e5ff;
-    margin-right: 2px;
-    font-weight: 400;
-  }
-  .isotope-symbol sub {
-    font-size: 0.6rem;
-    color: #8899aa;
-    margin-left: 2px;
-    font-weight: 400;
-  }
-
-  .dash-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .dash-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.75rem;
-  }
-  
-  .dash-label { color: #667788; }
-  
-  .dash-value {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #ffffff;
-  }
-  
-  .dash-value.gold { color: #ffd700; }
-  .dash-value.cyan { color: #00e5ff; }
-  .dash-value.red { color: #ff3366; }
-  .dash-value.green { color: #00ff88; }
-
-  .dash-divider {
-    height: 1px;
-    background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
-    margin: 6px 0;
-  }
-
-  /* 🎀 پنل کنترل پایین - جمع‌وجور 🎀 */
-  .controls-panel {
-    position: absolute;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 10px;
-    z-index: 10;
-    background: rgba(10, 15, 20, 0.5);
-    padding: 8px 15px;
-    border-radius: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    opacity: 0.7;
-    transition: opacity 0.3s;
-  }
-  .controls-panel:hover { opacity: 1; }
-  
-  .control-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .btn-group {
-    display: flex;
-    gap: 3px;
-  }
-
-  .btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.03);
-    color: #fff;
-    font-size: 0.9rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-  }
-  
-  .btn:hover { transform: scale(1.1); background: rgba(255,255,255,0.1); }
-  .btn:active { transform: scale(0.95); }
-  
-  .btn.gold { color: #ffd700; border-color: rgba(255, 215, 0, 0.2); }
-  .btn.white { color: #ffffff; border-color: rgba(255, 255, 255, 0.2); }
-  .btn.cyan { color: #00e5ff; border-color: rgba(0, 229, 255, 0.2); }
-  
-  .divider {
-    width: 1px;
-    height: 18px;
-    background: rgba(255, 255, 255, 0.08);
-    margin: 0 2px;
-  }
-
-  @media (max-width: 768px) {
-    .dashboard { top: 10px; left: 10px; padding: 10px 15px; min-width: 150px; }
-    .controls-panel { bottom: 15px; padding: 6px 12px; }
-  }
+:root{
+  --bg:#05090b;
+  --panel:rgba(9,20,23,.88);
+  --panel2:rgba(14,29,32,.82);
+  --gold:#e9b949;
+  --gold2:#f6d98b;
+  --teal:#00c9b7;
+  --text:#eaf5f4;
+  --muted:#82999a;
+  --line:rgba(201,222,215,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:'Vazirmatn',sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+#canvas-container{position:fixed;inset:0;z-index:0}
+canvas{display:block}
+body:after{
+  content:"";position:fixed;inset:0;z-index:1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.4) 100%),
+    linear-gradient(90deg,rgba(0,201,183,.025),transparent 40%,rgba(233,185,73,.025));
+}
+.grain{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.app{position:relative;z-index:3;width:100%;height:100%;pointer-events:none}
+.topbar{
+  position:absolute;top:18px;left:22px;right:22px;
+  height:66px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(5,13,15,.78);
+  border:1px solid var(--line);border-radius:16px;
+  backdrop-filter:blur(18px);pointer-events:auto;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;
+  color:var(--gold);font-size:21px;
+  border:1px solid rgba(233,185,73,.4);
+  background:rgba(233,185,73,.08);
+}
+.brand-name{font-weight:800;letter-spacing:3px;font-size:17px}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px}
+.top-center{font-size:12px;color:#a8bbbb;letter-spacing:1px}
+.top-actions{display:flex;gap:8px}
+.ui-btn{
+  border:1px solid var(--line);color:var(--text);
+  background:rgba(255,255,255,.035);
+  border-radius:10px;padding:9px 13px;font-size:11px;
+  transition:.2s;
+}
+.ui-btn:hover{border-color:var(--gold);color:var(--gold)}
+.live-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--teal);margin-left:7px;
+  box-shadow:0 0 10px var(--teal);
+}
+.panel{
+  position:absolute;top:105px;bottom:110px;
+  width:280px;padding:17px;
+  background:var(--panel);
+  border:1px solid var(--line);border-radius:17px;
+  backdrop-filter:blur(18px);
+  pointer-events:auto;overflow:auto;
+  scrollbar-width:thin;scrollbar-color:#345052 transparent;
+}
+.right-panel{right:22px}
+.left-panel{left:22px}
+.panel-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:15px;
+}
+.panel-title{font-size:13px;font-weight:700}
+.eyebrow{font-size:9px;color:var(--muted);letter-spacing:1px}
+.gold{color:var(--gold)}
+.divider{height:1px;background:var(--line);margin:15px 0}
+.search-box{position:relative;margin:12px 0}
+.search-box input{
+  width:100%;padding:12px 36px 12px 12px;
+  color:white;background:rgba(255,255,255,.045);
+  border:1px solid var(--line);border-radius:10px;
+  outline:none;font-size:11px;
+}
+.search-box input:focus{border-color:var(--teal)}
+.search-icon{position:absolute;right:12px;top:10px;color:var(--muted)}
+.country-list{display:flex;flex-direction:column;gap:5px}
+.country-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:9px 10px;border:1px solid transparent;
+  background:transparent;color:var(--text);
+  border-radius:9px;text-align:right;font-size:11px;
+}
+.country-item:hover,.country-item.active{
+  background:rgba(0,201,183,.08);
+  border-color:rgba(0,201,183,.25);
+}
+.country-item .country-meta{display:flex;align-items:center;gap:9px}
+.country-item .flag{font-size:17px}
+.country-item .country-value{color:var(--gold);font-size:10px}
+.selected-country{
+  padding:14px;border:1px solid rgba(233,185,73,.25);
+  border-radius:13px;background:rgba(233,185,73,.045);
+}
+.selected-head{display:flex;align-items:center;gap:12px}
+.selected-flag{font-size:32px}
+.selected-name{font-size:16px;font-weight:700}
+.selected-label{font-size:9px;color:var(--muted);margin-top:3px}
+.selected-stat{
+  margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px
+}
+.mini-stat{
+  padding:10px;background:rgba(255,255,255,.035);
+  border-radius:9px;
+}
+.mini-stat span{display:block;font-size:9px;color:var(--muted)}
+.mini-stat strong{display:block;font-size:14px;margin-top:5px;color:var(--gold)}
+.section-label{
+  font-size:10px;color:var(--muted);margin-bottom:10px;
+  display:flex;justify-content:space-between;
+}
+.metric{
+  padding:12px 0;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.metric:last-child{border:0}
+.metric-label{font-size:10px;color:#a8bbbb}
+.metric-value{font-size:16px;font-weight:700;color:var(--gold)}
+.metric-value.teal{color:var(--teal)}
+.bar-row{margin:12px 0}
+.bar-top{display:flex;justify-content:space-between;font-size:10px;margin-bottom:7px}
+.bar-top span:last-child{color:var(--gold)}
+.bar-track{height:5px;border-radius:10px;background:#1a3032;overflow:hidden}
+.bar-fill{
+  height:100%;border-radius:10px;
+  background:linear-gradient(90deg,var(--teal),var(--gold));
+  transition:width .5s;
+}
+.bottom-panel{
+  position:absolute;left:22px;right:22px;bottom:18px;
+  height:76px;padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;backdrop-filter:blur(18px);
+  pointer-events:auto;
+}
+.bottom-info{min-width:145px}
+.bottom-title{font-size:11px;font-weight:700}
+.bottom-sub{font-size:9px;color:var(--muted);margin-top:4px}
+.legend{display:flex;gap:17px;flex-wrap:wrap}
+.legend-item{font-size:9px;color:#a8bbbb;display:flex;align-items:center;gap:6px}
+.legend-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px currentColor}
+.legend-dot.teal{background:var(--teal)}
+.legend-dot.blue{background:#62a8ff}
+.bottom-controls{display:flex;gap:7px}
+.icon-btn{
+  width:36px;height:36px;border:1px solid var(--line);
+  border-radius:9px;background:rgba(255,255,255,.04);
+  color:var(--text);font-size:15px;
+}
+.icon-btn:hover{color:var(--gold);border-color:var(--gold)}
+.tooltip{
+  position:fixed;z-index:10;display:none;
+  padding:10px 13px;min-width:155px;
+  background:rgba(4,13,15,.96);
+  border:1px solid rgba(233,185,73,.45);
+  border-radius:10px;box-shadow:0 12px 35px #0009;
+  pointer-events:none;font-size:11px;
+}
+.tooltip.show{display:block}
+.tooltip strong{display:block;margin-bottom:4px}
+.tooltip span{color:var(--gold);font-size:10px}
+.status{
+  position:absolute;top:96px;left:50%;transform:translateX(-50%);
+  color:#90aaa8;font-size:9px;letter-spacing:1px;
+  background:rgba(4,13,15,.55);padding:7px 12px;
+  border:1px solid var(--line);border-radius:20px;
+}
+.source-note{font-size:9px;color:#789092;line-height:1.9;margin-top:12px}
+.empty{font-size:10px;color:var(--muted);padding:12px;text-align:center}
+@media(max-width:850px){
+  .topbar{left:10px;right:10px;top:10px;height:55px;padding:0 12px}
+  .top-center{display:none}
+  .brand-name{font-size:14px}
+  .panel{top:78px;bottom:100px;width:230px;padding:12px}
+  .right-panel{right:10px}
+  .left-panel{left:10px}
+  .bottom-panel{left:10px;right:10px;bottom:10px;height:68px;padding:9px}
+  .status{top:73px}
+}
+@media(max-width:600px){
+  .panel{width:calc(50% - 15px);top:82px;bottom:95px;padding:10px}
+  .right-panel{right:10px}
+  .left-panel{left:10px}
+  .panel-title{font-size:11px}
+  .top-actions .ui-btn{padding:7px 9px;font-size:9px}
+  .brand-sub{display:none}
+  .brand-icon{width:32px;height:32px}
+  .brand{gap:7px}
+  .bottom-info{min-width:0}
+  .bottom-title{font-size:9px}
+  .bottom-sub{font-size:8px}
+  .legend{display:none}
+  .bottom-panel{justify-content:space-between}
+  .metric-value{font-size:13px}
+  .country-item{font-size:9px;padding:8px 5px}
+  .selected-name{font-size:12px}
+  .selected-flag{font-size:24px}
+  .mini-stat strong{font-size:12px}
+  .mini-stat{padding:7px}
+  .search-box input{font-size:10px}
+}
+@media(max-width:380px){
+  .panel{width:calc(50% - 13px)}
+  .right-panel{right:7px}
+  .left-panel{left:7px}
+  .panel{padding:8px}
+}
 </style>
 </head>
+
 <body>
+<div id="canvas-container"></div>
+<div class="grain"></div>
 
-<canvas id="canvas"></canvas>
+<div class="app">
 
-<!-- 🎀 داشبورد کوچک و ظریف 🎀 -->
-<div class="dashboard">
-  <div class="dash-header">
-    <div class="element-name" id="el-name">اورانیوم</div>
-    <div class="isotope-symbol" id="el-isotope"><sup>235</sup>U<sub>92</sub></div>
-  </div>
-  
-  <div class="dash-grid">
-    <div class="dash-row">
-      <span class="dash-label">پروتون</span>
-      <span class="dash-value gold" id="val-protons">92</span>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">◈</div>
+      <div>
+        <div class="brand-name">FARANO</div>
+        <div class="brand-sub">GLOBAL SCIENCE ATLAS</div>
+      </div>
     </div>
-    <div class="dash-row">
-      <span class="dash-label">نوترون</span>
-      <span class="dash-value cyan" id="val-neutrons">143</span>
+
+    <div class="top-center">
+      <span class="live-dot"></span>
+      اطلس جهانی انرژی هسته‌ای
     </div>
-    <div class="dash-row">
-      <span class="dash-label">الکترون</span>
-      <span class="dash-value red" id="val-electrons">92</span>
+
+    <div class="top-actions">
+      <button class="ui-btn" id="homeView">نمای اولیه</button>
+      <button class="ui-btn" id="fullscreen">⛶ تمام‌صفحه</button>
     </div>
-    <div class="dash-divider"></div>
-    <div class="dash-row">
-      <span class="dash-label">جرم اتمی</span>
-      <span class="dash-value" id="val-mass">235</span>
+  </header>
+
+  <div class="status">INTERACTIVE 3D GLOBAL ATLAS</div>
+
+  <!-- پنل سمت راست -->
+  <aside class="panel right-panel">
+    <div class="panel-heading">
+      <div>
+        <div class="panel-title">اطلاعات کشورها</div>
+        <div class="eyebrow">COUNTRY EXPLORER</div>
+      </div>
+      <span class="gold">◈</span>
     </div>
-    <div class="dash-row">
-      <span class="dash-label">بار</span>
-      <span class="dash-value green" id="val-charge">خنثی</span>
+
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input id="countrySearch" type="text" placeholder="جست‌وجوی کشور...">
     </div>
-  </div>
+
+    <div class="section-label">
+      <span>کشورهای منتخب</span>
+      <span id="countryCount">۲۱ کشور</span>
+    </div>
+
+    <div class="country-list" id="countryList"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-label">
+      <span>راهنمای نقشه</span>
+      <span class="gold">MAP KEY</span>
+    </div>
+    <div class="legend-item"><i class="legend-dot"></i> نشانگر کشور</div>
+    <div class="legend-item" style="margin-top:9px"><i class="legend-dot teal"></i> شاخص‌های انرژی</div>
+
+    <p class="source-note">
+      برای مشاهده اطلاعات هر کشور، روی نشانگر آن روی کره یا نام آن در فهرست کلیک کن.
+    </p>
+  </aside>
+
+  <!-- پنل سمت چپ -->
+  <aside class="panel left-panel">
+    <div class="panel-heading">
+      <div>
+        <div class="panel-title">نمای کلی جهانی</div>
+        <div class="eyebrow">GLOBAL OVERVIEW</div>
+      </div>
+      <span class="gold">◉</span>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">کشورهای فهرست‌شده</span>
+      <strong class="metric-value">۲۱</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">قاره‌های قابل بررسی</span>
+      <strong class="metric-value teal">۶</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">موضوع اطلس</span>
+      <strong class="metric-value">انرژی</strong>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel-heading">
+      <div>
+        <div class="panel-title">کشور انتخاب‌شده</div>
+        <div class="eyebrow">SELECTED COUNTRY</div>
+      </div>
+      <span class="gold">✦</span>
+    </div>
+
+    <div class="selected-country">
+      <div class="selected-head">
+        <div class="selected-flag" id="selectedFlag">🇫🇷</div>
+        <div>
+          <div class="selected-name" id="selectedName">فرانسه</div>
+          <div class="selected-label">اطلاعات نمایشی کشور</div>
+        </div>
+      </div>
+
+      <div class="selected-stat">
+        <div class="mini-stat">
+          <span>سهم برق هسته‌ای</span>
+          <strong id="selectedShare">۷۰٪</strong>
+        </div>
+        <div class="mini-stat">
+          <span>وضعیت داده</span>
+          <strong style="font-size:11px">نمونه</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-label">
+      <span>مقایسه نمایشی کشورها</span>
+      <span class="gold">COMPARISON</span>
+    </div>
+    <div id="comparisonBars"></div>
+
+    <p class="source-note">
+      ارقام این نسخه برای آزمایش رابط کاربری هستند. برای انتشار علمی، داده‌ها باید با منبع و سال مرجع معتبر جایگزین شوند.
+    </p>
+  </aside>
+
+  <!-- نوار پایین -->
+  <footer class="bottom-panel">
+    <div class="bottom-info">
+      <div class="bottom-title">FARANO GLOBAL ATLAS</div>
+      <div class="bottom-sub">Explore the science of our world</div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><i class="legend-dot"></i> کشور منتخب</div>
+      <div class="legend-item"><i class="legend-dot teal"></i> نقاط تعاملی</div>
+      <div class="legend-item"><i class="legend-dot blue"></i> جو زمین</div>
+    </div>
+
+    <div class="bottom-controls">
+      <button class="icon-btn" id="zoomIn" title="بزرگ‌نمایی">＋</button>
+      <button class="icon-btn" id="zoomOut" title="کوچک‌نمایی">－</button>
+      <button class="icon-btn" id="rotateToggle" title="توقف یا شروع چرخش">Ⅱ</button>
+    </div>
+  </footer>
+
 </div>
 
-<!-- 🎀 پنل کنترل پایین 🎀 -->
-<div class="controls-panel">
-  <div class="control-group">
-    <div class="btn-group">
-      <button class="btn gold" onclick="modifyParticle('proton', 1)">+</button>
-      <button class="btn" onclick="modifyParticle('proton', -1)">-</button>
-    </div>
-  </div>
-  <div class="divider"></div>
-  <div class="control-group">
-    <div class="btn-group">
-      <button class="btn white" onclick="modifyParticle('neutron', 1)">+</button>
-      <button class="btn" onclick="modifyParticle('neutron', -1)">-</button>
-    </div>
-  </div>
-  <div class="divider"></div>
-  <div class="control-group">
-    <div class="btn-group">
-      <button class="btn cyan" onclick="modifyParticle('electron', 1)">+</button>
-      <button class="btn" onclick="modifyParticle('electron', -1)">-</button>
-    </div>
-  </div>
+<div class="tooltip" id="tooltip">
+  <strong id="tipName">کشور</strong>
+  <span id="tipShare">اطلاعات نمایشی</span>
 </div>
 
-<script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-
-let W, H, CX, CY;
-let time = 0;
-
-// زوم
-let zoomLevel = 1;
-let targetZoom = 1;
-
-// 🎀 فیزیک چرخش بسیار نرم 🎀
-let rotX = 0.3;
-let rotY = 0;
-let velX = 0;
-let velY = 0;
-let isDragging = false;
-let lastMouse = { x: 0, y: 0 };
-let autoRotSpeed = 0.002;
-
-// ضریب اصطکاک برای توقف نرم (هرچی به ۱ نزدیک‌تر باشه، دیرتر متوقف میشه)
-const friction = 0.96; 
-
-// ذرات
-let nucleons = [];
-let electrons = [];
-let stars = [];
-
-const GOLD = '#ffd700';
-const CYAN = '#00e5ff';
-const WHITE = '#ffffff';
-
-let atomData = {
-  protons: 92,
-  neutrons: 143,
-  electrons: 92
-};
-
-const ELEMENTS = [
-  { z: 0, symbol: 'n', name: 'نوترون آزاد' }, { z: 1, symbol: 'H', name: 'هیدروژن' }, { z: 2, symbol: 'He', name: 'هلیوم' },
-  { z: 3, symbol: 'Li', name: 'لیتیوم' }, { z: 4, symbol: 'Be', name: 'بریلیوم' }, { z: 5, symbol: 'B', name: 'بور' },
-  { z: 6, symbol: 'C', name: 'کربن' }, { z: 7, symbol: 'N', name: 'نیتروژن' }, { z: 8, symbol: 'O', name: 'اکسیژن' },
-  { z: 9, symbol: 'F', name: 'فلوئور' }, { z: 10, symbol: 'Ne', name: 'نئون' }, { z: 11, symbol: 'Na', name: 'سدیم' },
-  { z: 12, symbol: 'Mg', name: 'منیزیم' }, { z: 13, symbol: 'Al', name: 'آلومینیوم' }, { z: 14, symbol: 'Si', name: 'سیلیسیم' },
-  { z: 15, symbol: 'P', name: 'فسفر' }, { z: 16, symbol: 'S', name: 'گوگرد' }, { z: 17, symbol: 'Cl', name: 'کلر' },
-  { z: 18, symbol: 'Ar', name: 'آرگون' }, { z: 19, symbol: 'K', name: 'پتاسیم' }, { z: 20, symbol: 'Ca', name: 'کلسیم' },
-  { z: 21, symbol: 'Sc', name: 'اسکاندیم' }, { z: 22, symbol: 'Ti', name: 'تیتانیوم' }, { z: 23, symbol: 'V', name: 'وانادیم' },
-  { z: 24, symbol: 'Cr', name: 'کروم' }, { z: 25, symbol: 'Mn', name: 'منگنز' }, { z: 26, symbol: 'Fe', name: 'آهن' },
-  { z: 27, symbol: 'Co', name: 'کبالت' }, { z: 28, symbol: 'Ni', name: 'نیکل' }, { z: 29, symbol: 'Cu', name: 'مس' },
-  { z: 30, symbol: 'Zn', name: 'روی' }, { z: 31, symbol: 'Ga', name: 'گالیم' }, { z: 32, symbol: 'Ge', name: 'ژرمانیم' },
-  { z: 33, symbol: 'As', name: 'آرسنیک' }, { z: 34, symbol: 'Se', name: 'سلنیوم' }, { z: 35, symbol: 'Br', name: 'برم' },
-  { z: 36, symbol: 'Kr', name: 'کریپتون' }, { z: 37, symbol: 'Rb', name: 'روبیدیم' }, { z: 38, symbol: 'Sr', name: 'استرانسیم' },
-  { z: 39, symbol: 'Y', name: 'ایتریم' }, { z: 40, symbol: 'Zr', name: 'زیرکونیوم' }, { z: 41, symbol: 'Nb', name: 'نیوبیم' },
-  { z: 42, symbol: 'Mo', name: 'مولیبدن' }, { z: 43, symbol: 'Tc', name: 'تکنسیوم' }, { z: 44, symbol: 'Ru', name: 'روتنیم' },
-  { z: 45, symbol: 'Rh', name: 'رودیم' }, { z: 46, symbol: 'Pd', name: 'پالادیم' }, { z: 47, symbol: 'Ag', name: 'نقره' },
-  { z: 48, symbol: 'Cd', name: 'کادمیم' }, { z: 49, symbol: 'In', name: 'ایندیم' }, { z: 50, symbol: 'Sn', name: 'قلع' },
-  { z: 51, symbol: 'Sb', name: 'آنیموان' }, { z: 52, symbol: 'Te', name: 'تلوریم' }, { z: 53, symbol: 'I', name: 'ید' },
-  { z: 54, symbol: 'Xe', name: 'زنون' }, { z: 55, symbol: 'Cs', name: 'سزیم' }, { z: 56, symbol: 'Ba', name: 'باریم' },
-  { z: 57, symbol: 'La', name: 'لانتان' }, { z: 58, symbol: 'Ce', name: 'سریم' }, { z: 59, symbol: 'Pr', name: 'پرازئودیمیم' },
-  { z: 60, symbol: 'Nd', name: 'نئودیمیم' }, { z: 61, symbol: 'Pm', name: 'پرومتیم' }, { z: 62, symbol: 'Sm', name: 'ساماریم' },
-  { z: 63, symbol: 'Eu', name: 'اروپیم' }, { z: 64, symbol: 'Gd', name: 'گادولینیم' }, { z: 65, symbol: 'Tb', name: 'تربیم' },
-  { z: 66, symbol: 'Dy', name: 'دیسپروزیم' }, { z: 67, symbol: 'Ho', name: 'هولمیم' }, { z: 68, symbol: 'Er', name: 'اربیم' },
-  { z: 69, symbol: 'Tm', name: 'تولیم' }, { z: 70, symbol: 'Yb', name: 'ایتربیم' }, { z: 71, symbol: 'Lu', name: 'لوتتیم' },
-  { z: 72, symbol: 'Hf', name: 'هافنیم' }, { z: 73, symbol: 'Ta', name: 'تانتال' }, { z: 74, symbol: 'W', name: 'تنگستن' },
-  { z: 75, symbol: 'Re', name: 'رنیوم' }, { z: 76, symbol: 'Os', name: 'اسمیوم' }, { z: 77, symbol: 'Ir', name: 'ایریدیم' },
-  { z: 78, symbol: 'Pt', name: 'پلاتین' }, { z: 79, symbol: 'Au', name: 'طلا' }, { z: 80, symbol: 'Hg', name: 'جیوه' },
-  { z: 81, symbol: 'Tl', name: 'تالیم' }, { z: 82, symbol: 'Pb', name: 'سرب' }, { z: 83, symbol: 'Bi', name: 'بیسموت' },
-  { z: 84, symbol: 'Po', name: 'پولونیوم' }, { z: 85, symbol: 'At', name: 'استاتین' }, { z: 86, symbol: 'Rn', name: 'رادون' },
-  { z: 87, symbol: 'Fr', name: 'فرانسیم' }, { z: 88, symbol: 'Ra', name: 'رادیوم' }, { z: 89, symbol: 'Ac', name: 'اکتینیم' },
-  { z: 90, symbol: 'Th', name: 'توریم' }, { z: 91, symbol: 'Pa', name: 'پروتاکتینیم' }, { z: 92, symbol: 'U', name: 'اورانیوم' }
-];
-
-const baseOrbitConfig = [
-  { radius: 0.30, tiltX: 0.5, tiltY: 0.2, color: GOLD, speed: 0.02 },
-  { radius: 0.38, tiltX: -0.4, tiltY: 0.8, color: CYAN, speed: -0.015 },
-  { radius: 0.44, tiltX: 0.1, tiltY: -0.5, color: WHITE, speed: 0.012 }
-];
-
-function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  canvas.style.width = W + 'px';
-  canvas.style.height = H + 'px';
-  ctx.scale(dpr, dpr);
-  CX = W / 2;
-  CY = H / 2;
-  initScene();
-}
-window.addEventListener('resize', resize);
-
-window.addEventListener('wheel', (e) => {
-  targetZoom -= e.deltaY * 0.001;
-  targetZoom = Math.max(0.3, Math.min(3, targetZoom));
-}, { passive: true });
-
-let initialPinchDistance = 0;
-let initialZoom = 1;
-canvas.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 2) {
-    initialPinchDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    initialZoom = targetZoom;
-  } else if (e.touches.length === 1) {
-    startDrag(e.touches[0].clientX, e.touches[0].clientY);
-  }
-}, { passive: true });
-window.addEventListener('touchmove', (e) => {
-  if (e.touches.length === 2) {
-    const currentDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    targetZoom = initialZoom * (currentDistance / initialPinchDistance);
-    targetZoom = Math.max(0.3, Math.min(3, targetZoom));
-  } else if (e.touches.length === 1) {
-    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-  }
-}, { passive: true });
-
-// 🎀 منطق حرکت نرم با موس 🎀
-function startDrag(x, y) { 
-  isDragging = true; 
-  lastMouse.x = x; 
-  lastMouse.y = y; 
-}
-
-function moveDrag(x, y) {
-  if (!isDragging) return;
-  const dx = x - lastMouse.x;
-  const dy = y - lastMouse.y;
-  
-  // ضریب 0.004 برای نرمی و دقت بالا
-  velY = dx * 0.004;
-  velX = dy * 0.004;
-  
-  lastMouse.x = x; 
-  lastMouse.y = y;
-}
-
-function endDrag() { 
-  isDragging = false; 
-  // هنگام رها کردن، سرعت رو حفظ می‌کنیم تا با اصطکاک متوقف بشه
-}
-
-canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
-window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-window.addEventListener('mouseup', endDrag);
-window.addEventListener('touchend', endDrag);
-
-function rotate3D(x, y, z, angleX, angleY) {
-  let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
-  let y1 = y * cosX - z * sinX;
-  let z1 = y * sinX + z * cosX;
-  let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
-  let x2 = x * cosY + z1 * sinY;
-  let z2 = -x * sinY + z1 * cosY;
-  return { x: x2, y: y1, z: z2 };
-}
-
-function project(x, y, z) {
-  const perspective = 1000;
-  const scale = (perspective / (perspective + z)) * zoomLevel;
-  return { x: CX + x * scale, y: CY + y * scale, scale: scale, z: z };
-}
-
-class Star {
-  constructor() {
-    this.x = (Math.random() - 0.5) * 3000;
-    this.y = (Math.random() - 0.5) * 3000;
-    this.z = (Math.random() - 0.5) * 3000;
-    this.size = Math.random() * 1.2 + 0.2;
-    this.twinkle = Math.random() * Math.PI * 2;
-  }
-  draw() {
-    const r = rotate3D(this.x, this.y, this.z, rotX, rotY);
-    const p = project(r.x, r.y, r.z);
-    if (p.z > -1500 && p.x > 0 && p.x < W && p.y > 0 && p.y < H) {
-      const alpha = Math.max(0.05, 1 - p.z / 2000) * (0.5 + 0.5 * Math.sin(time * 0.05 + this.twinkle));
-      ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.6})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, this.size * p.scale, 0, Math.PI * 2);
-      ctx.fill();
-    }
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
   }
 }
-
-class Nucleon {
-  constructor(type) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    const r = Math.cbrt(Math.random()) * 35; 
-    this.baseX = Math.sin(phi) * Math.cos(theta) * r;
-    this.baseY = Math.sin(phi) * Math.sin(theta) * r;
-    this.baseZ = Math.cos(phi) * r;
-    this.size = Math.random() * 2 + 1.5;
-    this.type = type;
-    this.noise = Math.random() * Math.PI * 2;
-    this.wobbleSpeed = Math.random() * 0.05 + 0.02;
-  }
-  draw() {
-    const wobble = 2;
-    const x = this.baseX + Math.sin(time * this.wobbleSpeed + this.noise) * wobble;
-    const y = this.baseY + Math.cos(time * this.wobbleSpeed + this.noise) * wobble;
-    const z = this.baseZ + Math.sin(time * this.wobbleSpeed * 0.8 + this.noise) * wobble;
-
-    const r = rotate3D(x, y, z, rotX, rotY);
-    const p = project(r.x, r.y, r.z);
-    
-    if (p.scale <= 0) return;
-    const size = this.size * p.scale;
-
-    const grad = ctx.createRadialGradient(p.x - size*0.4, p.y - size*0.4, size*0.1, p.x, p.y, size);
-    
-    if (this.type === 'proton') {
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.4, '#ffea70');
-      grad.addColorStop(1, '#d4af37');
-      ctx.shadowColor = '#ffd700';
-    } else {
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.4, '#f0f0f0');
-      grad.addColorStop(1, '#a0a0a0');
-      ctx.shadowColor = '#ffffff';
-    }
-    
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.shadowBlur = 10;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  }
-}
-
-class Electron {
-  constructor(config, angleOffset) {
-    this.config = config;
-    this.angle = angleOffset;
-    this.radius = config.radius;
-    this.speed = config.speed;
-    this.color = config.color;
-    this.trail = [];
-    this.trailLength = 20;
-    this.size = 3;
-  }
-  
-  getPos() {
-    this.angle += this.speed;
-    let x = Math.cos(this.angle) * this.radius;
-    let y = Math.sin(this.angle) * this.radius;
-    let z = 0;
-
-    let y1 = y * Math.cos(this.config.tiltX) - z * Math.sin(this.config.tiltX);
-    let z1 = y * Math.sin(this.config.tiltX) + z * Math.cos(this.config.tiltX);
-    let x2 = x * Math.cos(this.config.tiltY) + z1 * Math.sin(this.config.tiltY);
-    let z2 = -x * Math.sin(this.config.tiltY) + z1 * Math.cos(this.config.tiltY);
-
-    const maxR = Math.min(W, H) * 0.9;
-    return { x: x2 * maxR, y: y1 * maxR, z: z2 * maxR };
-  }
-
-  update() {
-    const pos = this.getPos();
-    const rotated = rotate3D(pos.x, pos.y, pos.z, rotX, rotY);
-    this.trail.push({ x: rotated.x, y: rotated.y, z: rotated.z });
-    if (this.trail.length > this.trailLength) this.trail.shift();
-  }
-
-  draw() {
-    for (let i = 0; i < this.trail.length - 1; i++) {
-      const p1 = project(this.trail[i].x, this.trail[i].y, this.trail[i].z);
-      const p2 = project(this.trail[i+1].x, this.trail[i+1].y, this.trail[i+1].z);
-      if (p1.scale <= 0 || p2.scale <= 0) continue;
-
-      const progress = i / this.trail.length;
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.strokeStyle = this.color;
-      ctx.globalAlpha = progress * 0.8;
-      ctx.lineWidth = this.size * p1.scale * progress * 0.5;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-
-    const head = this.trail[this.trail.length - 1];
-    if (!head) return;
-    const p = project(head.x, head.y, head.z);
-    if (p.scale <= 0) return;
-    
-    const size = this.size * p.scale;
-    
-    const grad = ctx.createRadialGradient(p.x - size*0.3, p.y - size*0.3, size*0.1, p.x, p.y, size);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(1, this.color);
-
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = this.color;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, size * 0.4, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-  }
-}
-
-function updateDashboard() {
-  const z = atomData.protons;
-  const n = atomData.neutrons;
-  const e = atomData.electrons;
-  const massNumber = z + n;
-  const charge = z - e;
-  
-  let element = { symbol: '?', name: 'ناشناخته' };
-  if (z >= 0 && z < ELEMENTS.length) element = ELEMENTS[z];
-
-  document.getElementById('val-protons').innerText = z;
-  document.getElementById('val-neutrons').innerText = n;
-  document.getElementById('val-electrons').innerText = e;
-  document.getElementById('val-mass').innerText = massNumber;
-  document.getElementById('el-name').innerText = element.name;
-  
-  const isotopeEl = document.getElementById('el-isotope');
-  if (z === 0) {
-    isotopeEl.innerHTML = `<sup>${massNumber}</sup>n`;
-  } else {
-    isotopeEl.innerHTML = `<sup>${massNumber}</sup>${element.symbol}<sub>${z}</sub>`;
-  }
-
-  const chargeEl = document.getElementById('val-charge');
-  if (charge === 0) {
-    chargeEl.innerText = 'خنثی';
-    chargeEl.className = 'dash-value green';
-  } else if (charge > 0) {
-    chargeEl.innerText = `+${charge}`;
-    chargeEl.className = 'dash-value gold';
-  } else {
-    chargeEl.innerText = `${charge}`;
-    chargeEl.className = 'dash-value red';
-  }
-}
-
-function modifyParticle(type, amount) {
-  if (type === 'proton') {
-    if (atomData.protons + amount < 0) return;
-    atomData.protons += amount;
-    if (amount > 0) nucleons.push(new Nucleon('proton'));
-    else {
-      const idx = nucleons.findIndex(n => n.type === 'proton');
-      if (idx !== -1) nucleons.splice(idx, 1);
-    }
-  } 
-  else if (type === 'neutron') {
-    if (atomData.neutrons + amount < 0) return;
-    atomData.neutrons += amount;
-    if (amount > 0) nucleons.push(new Nucleon('neutron'));
-    else {
-      const idx = nucleons.findIndex(n => n.type === 'neutron');
-      if (idx !== -1) nucleons.splice(idx, 1);
-    }
-  } 
-  else if (type === 'electron') {
-    if (atomData.electrons + amount < 0) return;
-    atomData.electrons += amount;
-    if (amount > 0) {
-      const config = baseOrbitConfig[Math.floor(Math.random() * baseOrbitConfig.length)];
-      electrons.push(new Electron(config, Math.random() * Math.PI * 2));
-    } else {
-      if (electrons.length > 0) electrons.pop();
-    }
-  }
-  updateDashboard();
-}
-
-function initScene() {
-  stars = [];
-  for (let i = 0; i < 300; i++) stars.push(new Star());
-  
-  nucleons = [];
-  for (let i = 0; i < atomData.protons; i++) nucleons.push(new Nucleon('proton'));
-  for (let i = 0; i < atomData.neutrons; i++) nucleons.push(new Nucleon('neutron'));
-
-  electrons = [];
-  for (let i = 0; i < atomData.electrons; i++) {
-    const config = baseOrbitConfig[i % baseOrbitConfig.length];
-    electrons.push(new Electron(config, (i / atomData.electrons) * Math.PI * 2));
-  }
-  
-  updateDashboard();
-}
-
-function drawOrbits() {
-  const maxR = Math.min(W, H) * 0.9;
-  baseOrbitConfig.forEach(config => {
-    ctx.beginPath();
-    for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.05) {
-      let x = Math.cos(a) * config.radius * maxR;
-      let y = Math.sin(a) * config.radius * maxR;
-      let z = 0;
-      let y1 = y * Math.cos(config.tiltX) - z * Math.sin(config.tiltX);
-      let z1 = y * Math.sin(config.tiltX) + z * Math.cos(config.tiltX);
-      let x2 = x * Math.cos(config.tiltY) + z1 * Math.sin(config.tiltY);
-      let z2 = -x * Math.sin(config.tiltY) + z1 * Math.cos(config.tiltY);
-      const rot = rotate3D(x2, y1, z2, rotX, rotY);
-      const p = project(rot.x, rot.y, rot.z);
-      if (a === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
-    }
-    ctx.strokeStyle = config.color;
-    ctx.globalAlpha = 0.3;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.globalAlpha = 0.1;
-    ctx.lineWidth = 8;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  });
-}
-
-function drawCoreGlow() {
-  const rot = rotate3D(0, 0, 0, rotX, rotY);
-  const p = project(rot.x, rot.y, rot.z);
-  
-  const baseRadius = 150 + (nucleons.length * 0.5);
-  const coreRadius = baseRadius * zoomLevel;
-  
-  const halo = ctx.createRadialGradient(p.x, p.y, 5, p.x, p.y, coreRadius);
-  halo.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  halo.addColorStop(0.2, 'rgba(255, 230, 100, 0.8)');
-  halo.addColorStop(0.5, 'rgba(255, 180, 0, 0.3)');
-  halo.addColorStop(0.8, 'rgba(0, 229, 255, 0.05)');
-  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, coreRadius, 0, Math.PI * 2);
-  ctx.fillStyle = halo;
-  ctx.fill();
-}
-
-function animate() {
-  time++;
-  zoomLevel += (targetZoom - zoomLevel) * 0.1;
-
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-  ctx.fillRect(0, 0, W, H);
-
-  // 🎀 فیزیک چرخش با اصطکاک (Inertia) 🎀
-  if (!isDragging) {
-    rotY += velY + autoRotSpeed;
-    rotX += velX;
-    
-    // اعمال اصطکاک برای توقف نرم و طبیعی
-    velX *= friction;
-    velY *= friction;
-    
-    // اگر سرعت خیلی کم شد، صفرش کن
-    if (Math.abs(velX) < 0.0001) velX = 0;
-    if (Math.abs(velY) < 0.0001) velY = 0;
-  } else {
-    rotY += velY;
-    rotX += velX;
-    velY = 0;
-    velX = 0;
-  }
-  rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, rotX));
-
-  stars.forEach(s => s.draw());
-  drawOrbits();
-  drawCoreGlow();
-
-  const sortedNucleons = nucleons.map(n => {
-    const r = rotate3D(n.baseX, n.baseY, n.baseZ, rotX, rotY);
-    return { nucleon: n, z: r.z };
-  }).sort((a, b) => b.z - a.z);
-  
-  sortedNucleons.forEach(item => item.nucleon.draw());
-
-  electrons.forEach(e => e.update());
-  const sortedElectrons = electrons.map(e => {
-    const head = e.trail[e.trail.length - 1];
-    return { electron: e, z: head ? head.z : 0 };
-  }).sort((a, b) => b.z - a.z);
-
-  sortedElectrons.forEach(item => item.electron.draw());
-
-  requestAnimationFrame(animate);
-}
-
-resize();
-animate();
 </script>
 
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+/* =========================================
+   داده‌های نمونه رابط کاربری
+   قبل از انتشار با داده معتبر جایگزین شوند.
+========================================= */
+
+const countries = [
+ {name:'ایران',flag:'🇮🇷',lat:32.4,lon:53.7,share:2},
+ {name:'فرانسه',flag:'🇫🇷',lat:46.6,lon:1.9,share:70},
+ {name:'آمریکا',flag:'🇺🇸',lat:37.1,lon:-95.7,share:20},
+ {name:'روسیه',flag:'🇷🇺',lat:61.5,lon:105.3,share:20},
+ {name:'چین',flag:'🇨🇳',lat:35.9,lon:104.2,share:5},
+ {name:'انگلستان',flag:'🇬🇧',lat:55.4,lon:-3.4,share:15},
+ {name:'آلمان',flag:'🇩🇪',lat:51.2,lon:10.4,share:12},
+ {name:'ژاپن',flag:'🇯🇵',lat:36.2,lon:138.3,share:6},
+ {name:'کره جنوبی',flag:'🇰🇷',lat:35.9,lon:127.8,share:30},
+ {name:'هند',flag:'🇮🇳',lat:20.6,lon:79,share:3},
+ {name:'کانادا',flag:'🇨🇦',lat:56.1,lon:-106.3,share:15},
+ {name:'سوئد',flag:'🇸🇪',lat:60.1,lon:18.6,share:40},
+ {name:'فنلاند',flag:'🇫🇮',lat:61.9,lon:25.7,share:35},
+ {name:'اسپانیا',flag:'🇪🇸',lat:40.4,lon:-3.7,share:22},
+ {name:'برزیل',flag:'🇧🇷',lat:-14.2,lon:-51.9,share:2},
+ {name:'اوکراین',flag:'🇺🇦',lat:48.4,lon:31.2,share:55},
+ {name:'بلژیک',flag:'🇧🇪',lat:50.5,lon:4.5,share:50},
+ {name:'سوئیس',flag:'🇨🇭',lat:46.8,lon:8.2,share:35},
+ {name:'پاکستان',flag:'🇵🇰',lat:30.4,lon:69.3,share:6},
+ {name:'آفریقای جنوبی',flag:'🇿🇦',lat:-30.6,lon:22.9,share:6},
+ {name:'امارات',flag:'🇦🇪',lat:23.4,lon:53.8,share:25}
+];
+
+/* =========================================
+   ابزارهای رابط کاربری
+========================================= */
+
+const $ = id => document.getElementById(id);
+let selectedCountry = countries[1];
+
+function selectCountry(country){
+  selectedCountry = country;
+
+  $('selectedFlag').textContent = country.flag;
+  $('selectedName').textContent = country.name;
+  $('selectedShare').textContent = country.share + '٪';
+
+  document.querySelectorAll('.country-item').forEach(item=>{
+    item.classList.toggle(
+      'active',
+      item.dataset.name === country.name
+    );
+  });
+
+  updateComparison();
+  focusCountry(country);
+}
+
+function renderCountryList(query=''){
+  const list = $('countryList');
+  list.innerHTML = '';
+
+  const filtered = countries.filter(c =>
+    c.name.includes(query.trim())
+  );
+
+  $('countryCount').textContent = filtered.length + ' کشور';
+
+  if(!filtered.length){
+    list.innerHTML = '<div class="empty">کشوری پیدا نشد.</div>';
+    return;
+  }
+
+  filtered.forEach(c=>{
+    const button = document.createElement('button');
+    button.className = 'country-item';
+    button.dataset.name = c.name;
+
+    button.innerHTML = `
+      <span class="country-meta">
+        <span class="flag">${c.flag}</span>
+        <span>${c.name}</span>
+      </span>
+      <span class="country-value">${c.share}٪</span>
+    `;
+
+    button.addEventListener('click',()=>selectCountry(c));
+    list.appendChild(button);
+  });
+
+  selectCountry(selectedCountry);
+}
+
+function updateComparison(){
+  const sorted = [...countries]
+    .sort((a,b)=>b.share-a.share)
+    .slice(0,5);
+
+  $('comparisonBars').innerHTML = sorted.map(c=>`
+    <div class="bar-row">
+      <div class="bar-top">
+        <span>${c.flag} ${c.name}</span>
+        <span>${c.share}٪</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${c.share}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+$('countrySearch').addEventListener('input',e=>{
+  renderCountryList(e.target.value);
+});
+
+renderCountryList();
+updateComparison();
+
+/* =========================================
+   صحنه سه‌بعدی
+========================================= */
+
+const container = $('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x03080b);
+scene.fog = new THREE.FogExp2(0x03080b,.008);
+
+const camera = new THREE.PerspectiveCamera(
+  42,window.innerWidth/window.innerHeight,.1,1000
+);
+camera.position.set(0,1.3,15);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  alpha:false,
+  powerPreference:'high-performance'
+});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+container.appendChild(renderer.domElement);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth,window.innerHeight),
+  .7,.45,.2
+);
+composer.addPass(bloom);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = .055;
+controls.autoRotate = true;
+controls.autoRotateSpeed = .45;
+controls.minDistance = 7;
+controls.maxDistance = 23;
+controls.enablePan = false;
+
+scene.add(new THREE.AmbientLight(0xffffff,1.15));
+
+const keyLight = new THREE.DirectionalLight(0xc9f5ff,2.1);
+keyLight.position.set(8,5,10);
+scene.add(keyLight);
+
+const goldLight = new THREE.PointLight(0xe9b949,24,35);
+goldLight.position.set(-7,2,5);
+scene.add(goldLight);
+
+const blueLight = new THREE.PointLight(0x008caa,18,35);
+blueLight.position.set(5,-5,-5);
+scene.add(blueLight);
+
+/* =========================================
+   کره زمین
+========================================= */
+
+const globeGroup = new THREE.Group();
+scene.add(globeGroup);
+
+const R = 5;
+
+const textureLoader = new THREE.TextureLoader();
+textureLoader.setCrossOrigin('anonymous');
+
+const earthTexture =
+ 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg';
+
+const earthGeometry = new THREE.SphereGeometry(R,96,96);
+
+const earthMaterial = new THREE.MeshStandardMaterial({
+  color:0xffffff,
+  roughness:1,
+  metalness:.02
+});
+
+const earth = new THREE.Mesh(earthGeometry,earthMaterial);
+globeGroup.add(earth);
+
+textureLoader.load(
+  earthTexture,
+  texture=>{
+    texture.colorSpace = THREE.SRGBColorSpace;
+    earthMaterial.map = texture;
+    earthMaterial.needsUpdate = true;
+  },
+  undefined,
+  ()=>{
+    console.warn('Earth texture could not be loaded.');
+  }
+);
+
+/* هاله بیرونی */
+
+const atmosphere = new THREE.Mesh(
+  new THREE.SphereGeometry(R+0.22,64,64),
+  new THREE.MeshBasicMaterial({
+    color:0x00aebc,
+    transparent:true,
+    opacity:.12,
+    side:THREE.BackSide
+  })
+);
+globeGroup.add(atmosphere);
+
+/* حلقه‌های ظریف اطراف زمین */
+
+function addOrbitalRing(radius,color,opacity,rotation){
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(radius,.008,8,180),
+    new THREE.MeshBasicMaterial({
+      color,transparent:true,opacity
+    })
+  );
+  ring.rotation.set(rotation.x,rotation.y,rotation.z);
+  globeGroup.add(ring);
+}
+
+addOrbitalRing(5.65,0xe9b949,.38,{x:1.2,y:.2,z:.3});
+addOrbitalRing(5.85,0x00c9b7,.22,{x:.9,y:.8,z:0});
+
+/* =========================================
+   خطوط عرض جغرافیایی
+========================================= */
+
+function latLonToVector3(lat,lon,radius){
+  const phi=(90-lat)*Math.PI/180;
+  const theta=(lon+180)*Math.PI/180;
+
+  return new THREE.Vector3(
+    -radius*Math.sin(phi)*Math.cos(theta),
+    radius*Math.cos(phi),
+    radius*Math.sin(phi)*Math.sin(theta)
+  );
+}
+
+[-60,-30,0,30,60].forEach(lat=>{
+  const points=[];
+
+  for(let lon=-180;lon<=180;lon+=2){
+    points.push(latLonToVector3(lat,lon,R+.015));
+  }
+
+  const geometry=new THREE.BufferGeometry().setFromPoints(points);
+
+  const line=new THREE.Line(
+    geometry,
+    new THREE.LineBasicMaterial({
+      color:lat===0?0xe9b949:0x5b9c9b,
+      transparent:true,
+      opacity:lat===0?.34:.12
+    })
+  );
+
+  globeGroup.add(line);
+});
+
+/* =========================================
+   نشانگرهای کشورها
+========================================= */
+
+const markerObjects=[];
+const markerGroups=[];
+
+function createMarker(country){
+  const position=latLonToVector3(
+    country.lat,country.lon,R+.055
+  );
+
+  const group=new THREE.Group();
+  group.position.copy(position);
+  group.lookAt(position.clone().multiplyScalar(2));
+
+  const dot=new THREE.Mesh(
+    new THREE.SphereGeometry(.075,12,12),
+    new THREE.MeshBasicMaterial({color:0xe9b949})
+  );
+
+  dot.userData.country=country;
+  group.add(dot);
+
+  const halo=new THREE.Mesh(
+    new THREE.RingGeometry(.105,.16,32),
+    new THREE.MeshBasicMaterial({
+      color:0x00c9b7,
+      transparent:true,
+      opacity:.8,
+      side:THREE.DoubleSide
+    })
+  );
+  group.add(halo);
+
+  const pulse=new THREE.Mesh(
+    new THREE.RingGeometry(.16,.19,32),
+    new THREE.MeshBasicMaterial({
+      color:0xe9b949,
+      transparent:true,
+      opacity:.35,
+      side:THREE.DoubleSide
+    })
+  );
+  group.add(pulse);
+
+  group.userData.country=country;
+  group.userData.pulse=pulse;
+  group.userData.dot=dot;
+
+  globeGroup.add(group);
+  markerGroups.push(group);
+  markerObjects.push(dot);
+}
+
+countries.forEach(createMarker);
+
+/* =========================================
+   ستاره‌های پس‌زمینه
+========================================= */
+
+const starPositions=new Float32Array(2200*3);
+
+for(let i=0;i<2200;i++){
+  starPositions[i*3]=(Math.random()-.5)*180;
+  starPositions[i*3+1]=(Math.random()-.5)*120;
+  starPositions[i*3+2]=(Math.random()-.5)*180;
+}
+
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute(
+  'position',
+  new THREE.BufferAttribute(starPositions,3)
+);
+
+const starField=new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+    color:0xb8e6e5,
+    size:.075,
+    transparent:true,
+    opacity:.65
+  })
+);
+scene.add(starField);
+
+/* =========================================
+   انتخاب کشور با ماوس و لمس
+========================================= */
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const tooltip=$('tooltip');
+
+function setPointer(event){
+  const rect=renderer.domElement.getBoundingClientRect();
+
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+}
+
+function pickCountry(event){
+  setPointer(event);
+  raycaster.setFromCamera(pointer,camera);
+
+  const hits=raycaster.intersectObjects(markerObjects,false);
+
+  if(hits.length){
+    const country=hits[0].object.userData.country;
+    selectCountry(country);
+  }
+}
+
+renderer.domElement.addEventListener('pointerdown',pickCountry);
+
+renderer.domElement.addEventListener('pointermove',event=>{
+  setPointer(event);
+  raycaster.setFromCamera(pointer,camera);
+
+  const hits=raycaster.intersectObjects(markerObjects,false);
+
+  if(hits.length){
+    const c=hits[0].object.userData.country;
+    $('tipName').textContent=c.flag+' '+c.name;
+    $('tipShare').textContent='سهم نمایشی: '+c.share+'٪';
+
+    tooltip.classList.add('show');
+    tooltip.style.left=Math.min(event.clientX+14,window.innerWidth-180)+'px';
+    tooltip.style.top=Math.min(event.clientY+14,window.innerHeight-75)+'px';
+    renderer.domElement.style.cursor='pointer';
+  }else{
+    tooltip.classList.remove('show');
+    renderer.domElement.style.cursor='grab';
+  }
+});
+
+renderer.domElement.addEventListener('pointerleave',()=>{
+  tooltip.classList.remove('show');
+});
+
+/* =========================================
+   فوکوس روی کشور
+========================================= */
+
+function focusCountry(country){
+  const target=latLonToVector3(country.lat,country.lon,1).normalize();
+
+  const desired=target.clone().multiplyScalar(12);
+  desired.y+=1.3;
+
+  camera.position.lerp(desired,.35);
+  controls.target.set(0,0,0);
+  controls.update();
+}
+
+/* =========================================
+   دکمه‌های کنترل
+========================================= */
+
+$('homeView').addEventListener('click',()=>{
+  camera.position.set(0,1.3,15);
+  controls.target.set(0,0,0);
+  controls.autoRotate=true;
+  controls.update();
+});
+
+$('zoomIn').addEventListener('click',()=>{
+  camera.position.multiplyScalar(.88);
+  camera.position.clampLength(7,23);
+});
+
+$('zoomOut').addEventListener('click',()=>{
+  camera.position.multiplyScalar(1.12);
+  camera.position.clampLength(7,23);
+});
+
+$('rotateToggle').addEventListener('click',()=>{
+  controls.autoRotate=!controls.autoRotate;
+  $('rotateToggle').textContent=controls.autoRotate?'Ⅱ':'▶';
+});
+
+$('fullscreen').addEventListener('click',()=>{
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen?.();
+  }else{
+    document.exitFullscreen?.();
+  }
+});
+
+/* =========================================
+   انیمیشن
+========================================= */
+
+const clock=new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  const t=clock.getElapsedTime();
+
+  markerGroups.forEach((group,index)=>{
+    const pulse=group.userData.pulse;
+    const scale=1+Math.sin(t*2.1+index*.5)*.24;
+    pulse.scale.setScalar(scale);
+    pulse.material.opacity=.35+(Math.sin(t*2.1+index*.5)+1)*.12;
+  });
+
+  starField.rotation.y+=.00008;
+
+  controls.update();
+  composer.render();
+}
+
+animate();
+
+/* =========================================
+   تغییر اندازه صفحه
+========================================= */
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  composer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
 </body>
 </html>
